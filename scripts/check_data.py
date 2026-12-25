@@ -93,7 +93,7 @@ def check_tickets(rows, kb_ids):
     return problems
 
 
-def check_sets(dev, test, test_text):
+def check_sets(dev, test, test_text, earlier=()):
     problems = []
     for name, rows, total, escalate in (("dev", dev, 30, 11), ("test", test, 80, 30)):
         if len(rows) != total:
@@ -108,7 +108,7 @@ def check_sets(dev, test, test_text):
     if sorted((r["id"], r["text"]) for r in test) != sorted((r["id"], r["text"]) for r in test_text) \
             or any(set(r) != {"id", "text"} for r in test_text):
         problems.append("test_text: does not match test")
-    for a, b in combinations([*dev, *test], 2):
+    for a, b in combinations([*earlier, *dev, *test], 2):
         m = SequenceMatcher(None, a["text"], b["text"], autojunk=False)
         if m.quick_ratio() > 0.8 and m.ratio() > 0.8:
             problems.append(f"{a['id']} and {b['id']}: nearly the same text")
@@ -123,11 +123,12 @@ def main(what):
     kb = read_jsonl(ROOT / "kb/passages.jsonl")
     found = check_kb(kb)
     if what == "all":
-        dev, test, test_text = (read_jsonl(ROOT / f"data/{n}.jsonl") for n in ("dev", "test", "test_text"))
+        dev, test, test_text, test2, test2_text = (
+            read_jsonl(ROOT / f"data/{n}.jsonl") for n in ("dev", "test", "test_text", "test2", "test2_text"))
         ids = {r["id"] for r in kb}
-        found += check_tickets(dev, ids) + check_tickets(test, ids)
-        found = found or check_sets(dev, test, test_text)
-        print(f"kb {len(kb)}, dev {len(dev)}, test {len(test)}")
+        found += check_tickets(dev, ids) + check_tickets(test, ids) + check_tickets(test2, ids)
+        found = found or check_sets(dev, test, test_text) + check_sets(dev, test2, test2_text, test)
+        print(f"kb {len(kb)}, dev {len(dev)}, test {len(test)}, test2 {len(test2)}")
     print("\n".join(found) or "OK")
     return bool(found)
 

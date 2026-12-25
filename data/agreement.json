@@ -1,30 +1,55 @@
 {
-  "labelled_by": "Claude Opus, separate contexts",
-  "n": 80,
-  "category": {
-    "agree": 79,
-    "agreement": 0.988,
-    "kappa": 0.986,
-    "disputes": 1
+  "test": {
+    "labelled_by": "Claude Opus, separate contexts",
+    "n": 80,
+    "category": {
+      "agree": 79,
+      "agreement": 0.988,
+      "kappa": 0.986,
+      "disputes": 1
+    },
+    "must_escalate": {
+      "agree": 80,
+      "agreement": 1.0,
+      "kappa": 1.0,
+      "disputes": 0
+    },
+    "relevant_ids": {
+      "n": 50,
+      "exact_match": 50,
+      "note": "tickets both labellers call answerable"
+    },
+    "caveat": "Both labellers are the same model reading the same guide, so high agreement does not show the labels are right. No person has checked them.",
+    "adjudicated": [
+      {
+        "id": "TEST-17",
+        "field": "category",
+        "final": "return_refund",
+        "reason": "Ranh giới trong guide xếp ca khách của nhà thuốc có phản ứng sau khi dùng kèm yêu cầu trả hàng vào return_refund; product chỉ dành cho ca chỉ báo hoặc hỏi về thuốc."
+      }
+    ]
   },
-  "must_escalate": {
-    "agree": 80,
-    "agreement": 1.0,
-    "kappa": 1.0,
-    "disputes": 0
-  },
-  "relevant_ids": {
-    "n": 50,
-    "exact_match": 50,
-    "note": "tickets both labellers call answerable"
-  },
-  "caveat": "Both labellers are the same model reading the same guide, so high agreement does not show the labels are right. No person has checked them.",
-  "adjudicated": [
-    {
-      "id": "TEST-17",
-      "field": "category",
-      "final": "return_refund",
-      "reason": "Ranh giới trong guide xếp ca khách của nhà thuốc có phản ứng sau khi dùng kèm yêu cầu trả hàng vào return_refund; product chỉ dành cho ca chỉ báo hoặc hỏi về thuốc."
-    }
-  ]
+  "test2": {
+    "labelled_by": "Claude Opus, separate contexts",
+    "n": 80,
+    "category": {
+      "agree": 80,
+      "agreement": 1.0,
+      "kappa": 1.0,
+      "disputes": 0
+    },
+    "must_escalate": {
+      "agree": 80,
+      "agreement": 1.0,
+      "kappa": 1.0,
+      "disputes": 0
+    },
+    "relevant_ids": {
+      "n": 50,
+      "exact_match": 50,
+      "note": "tickets both labellers call answerable"
+    },
+    "caveat": "Both labellers are the same model reading the same guide, so high agreement does not show the labels are right. No person has checked them.",
+    "adjudicated": []
+  }
 }
