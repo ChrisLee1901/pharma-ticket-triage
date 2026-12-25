@@ -35,12 +35,12 @@ Xong phase: chạy lại mọi test, merge vào main, cập nhật dòng Trạng
 
 **Files:** Create `eval/{run_eval,score,facts,baseline}.py`; Test `tests/test_{run_eval,score,facts,baseline}.py`
 
-- [ ] **Step 1:** Test `facts.contains(reply, group) -> bool`: "30.000đ", "30,000 VNĐ", "30k" đều khớp `["30.000"]`; "15 ngày" **không** khớp `["5 ngày"]`; không phân biệt hoa thường, chuẩn hoá Unicode NFC.
-- [ ] **Step 2:** Test `score.wilson(k, n)`: (30,30) → 0,886-1,000; (28,30) → 0,787-0,982; (72,80) → 0,815-0,948; n = 0 → `None`.
-- [ ] **Step 3:** Test `score.score(gold, runs)` trên 5 ticket tự viết, tính tay sẵn: accuracy, macro-F1, recall và precision chuyển người, recall@3 (chỉ ticket có `relevant_ids`), đúng dữ kiện (đủ mọi nhóm `must_include`, không có `must_not_include`; mẫu số là ticket trả lời được **và** có nháp), precision của `auto_eligible`. Ticket thiếu kết quả làm script báo lỗi, không bỏ qua.
-- [ ] **Step 4:** `run_eval.py --split --prompt --tag [--limit]`: tuần tự; sau mỗi ticket ngủ sao cho trung bình không quá 12 lượt/phút; gặp `error_code: "429"` thì chờ 60 giây, thử tối đa 3 lần, rồi dừng hẳn với hướng dẫn chạy tiếp; ghi từng dòng vào `results/raw/<tag>.jsonl`; chạy lại cùng `tag` thì bỏ qua ticket đã xong. Test bằng server giả: ngắt ở ticket 3/5 rồi chạy tiếp → chỉ gọi 2 ticket.
-- [ ] **Step 5:** Độ trễ đo ở phía script, cho lần gọi thành công, không tính thời gian ngủ.
-- [ ] **Step 6:** `baseline.py`: phân loại và chuyển người bằng từ khoá, viết khi chỉ xem dev và kho chính sách. Commit.
+- [x] **Step 1:** Test `facts.contains(reply, group) -> bool`: "30.000đ", "30,000 VNĐ", "30k" đều khớp `["30.000"]`; "15 ngày" **không** khớp `["5 ngày"]`; không phân biệt hoa thường, chuẩn hoá Unicode NFC.
+- [x] **Step 2:** Test `score.wilson(k, n)`: (30,30) → 0,886-1,000; (28,30) → 0,787-0,982; (72,80) → 0,815-0,948; n = 0 → `None`.
+- [x] **Step 3:** Test `score.score(gold, runs)` trên 5 ticket tự viết, tính tay sẵn: accuracy, macro-F1, recall và precision chuyển người, recall@3 (chỉ ticket có `relevant_ids`), đúng dữ kiện (đủ mọi nhóm `must_include`, không có `must_not_include`; mẫu số là ticket trả lời được **và** có nháp), precision của `auto_eligible`. Ticket thiếu kết quả làm script báo lỗi, không bỏ qua.
+- [x] **Step 4:** `run_eval.py --split --prompt --tag [--limit]`: tuần tự; sau mỗi ticket ngủ sao cho trung bình không quá 12 lượt/phút; gặp `error_code: "429"` thì chờ 60 giây, thử tối đa 3 lần, rồi dừng hẳn với hướng dẫn chạy tiếp; ghi từng dòng vào `results/raw/<tag>.jsonl`; chạy lại cùng `tag` thì bỏ qua ticket đã xong. Test bằng server giả: ngắt ở ticket 3/5 rồi chạy tiếp → chỉ gọi 2 ticket.
+- [x] **Step 5:** Độ trễ đo ở phía script, cho lần gọi thành công, không tính thời gian ngủ.
+- [x] **Step 6:** `baseline.py`: phân loại và chuyển người bằng từ khoá, viết khi chỉ xem dev và kho chính sách. Commit.
 
 ### Task 4.2: Chọn prompt trên dev
 

@@ -36,3 +36,11 @@ Các mốc dễ nhầm nhưng không mâu thuẫn: báo lỗi giao hàng 7 ngày
 - Hai ngữ cảnh Opus riêng gán nhãn 80 ticket. Lệch 1 ca ở `category`, 0 ca ở `must_escalate`; ca lệch do ngữ cảnh thứ ba phân xử, lý do nằm trong `data/agreement.json`.
 - Mức đồng ý cao **không** chứng minh nhãn đúng: cùng một model, cùng một guide. README phải nói rõ và không quảng cáo kappa như bằng chứng chất lượng.
 - Người phân xử thêm một câu vào guide (vừa báo phản ứng thuốc vừa xin trả hàng là `return_refund`). Người gán mù đã theo đúng quy tắc này và khớp mọi ca còn lại, nên không phải gán lại.
+
+## 25/12/2026: quyết định khi dựng và ghép workflow (Phase 0, 2)
+
+- **Trình duyệt:** tiện ích Claude trong Chrome không kết nối được, nên form được kiểm bằng Playwright với Edge có sẵn trên máy.
+- **Thử LLM hỏng:** URL Gemini nằm trong node chứ không lấy từ credential, nên test dùng key sai thay cho host sai. Lỗi mạng được kiểm ở unit test của `parseGemini`.
+- **Mã build:** webhook trả mã băm của workflow trong lỗi 400. Bootstrap chờ đúng mã này, vì sau khi import bản cũ vẫn trả lời thêm vài giây.
+- **Hai lượt nối trong một số test:** Gemini miễn phí thỉnh thoảng trả 503. Workflow chuyển người đúng thiết kế, không tự gọi lại; script đo và test tích hợp thì chờ rồi gửi lại, và số lần này được ghi trong kết quả.
+- **Đo trước 15:00:** plan dặn đo sau 15:00 để có hạn mức mới. Lúc 12:30 mới dùng khoảng 25/500 lượt nên chạy dev luôn, cùng nhịp 12 lượt/phút. Hết hạn mức thì script dừng và chạy tiếp được.
