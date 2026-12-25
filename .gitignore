@@ -5,3 +5,4 @@ graphify-out/
 *.decrypted.json
 .superpowers/
 .worktrees/
+*.private.md

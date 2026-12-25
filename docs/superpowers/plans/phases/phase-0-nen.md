@@ -49,13 +49,13 @@ Script chỉ quét file do git theo dõi hoặc sắp commit. Hotline `1800 2038
 
 **Files:** Create `db/schema.sql`
 
-- [ ] **Step 1:** Viết schema, chạy lại nhiều lần không lỗi:
+- [x] **Step 1:** Viết schema, chạy lại nhiều lần không lỗi:
   - `CREATE EXTENSION IF NOT EXISTS unaccent`.
   - `kb_passages(id text PK, topic, title, body, source_url text, article_date date, retrieved_date date, needs_human bool, tsv tsvector)` và index GIN trên `tsv`.
   - `prompts(stage text, version text, body text, sha256 text, active bool, PK(stage, version))`.
   - `triage_runs(run_id uuid PK default gen_random_uuid(), ticket_id, run_tag, mode, ticket_text, …mọi trường đầu ra của webhook, latency_ms int, created_at timestamptz, UNIQUE(ticket_id, run_tag))`; mảng lưu `jsonb`.
   - `reviews(run_id uuid PK references triage_runs, decision text check in ('approve','edit','reject'), final_reply text, note text, created_at)`.
-- [ ] **Step 2:** Chạy hai lần liên tiếp bằng `psql -v ON_ERROR_STOP=1`, cả hai lần mã thoát 0. Commit.
+- [x] **Step 2:** Chạy hai lần liên tiếp bằng `psql -v ON_ERROR_STOP=1`, cả hai lần mã thoát 0. Commit.
 
 ### Task 0.3: Bootstrap một lệnh
 
@@ -63,17 +63,17 @@ Script chỉ quét file do git theo dõi hoặc sắp commit. Hotline `1800 2038
 
 **Interfaces:** Produces `ensure_env(path) -> dict`, `build(template: str, code_dir: Path) -> str`.
 
-- [ ] **Step 1:** Test `ensure_env`: giữ nguyên `GEMINI_API_KEY` và mọi giá trị đã có; sinh các secret còn thiếu; hash bcrypt được bọc nháy đơn để Compose không hiểu nhầm `$`; thiếu `GEMINI_API_KEY` thì thoát với thông báo nêu đúng file và dòng cần thêm.
-- [ ] **Step 2:** Test `build`: thay chỗ chèn `__CODE:route.js__` bằng nội dung file đã escape đúng JSON; kết quả đọc được bằng `json.loads`; tên file không tồn tại thì báo lỗi.
-- [ ] **Step 3:** Viết code tới khi xanh. `bootstrap.py` khai báo `bcrypt` theo PEP 723 và làm lần lượt: kiểm Docker đang chạy → `ensure_env` → `docker compose up -d --wait` → schema → build workflow → import credential → import workflow → publish → chờ webhook trả 400 cho body rỗng (tối đa 60 giây).
-- [ ] **Step 4:** Import credential: đưa JSON qua stdin vào `/tmp` trong container, chạy `n8n import:credentials --input=…`, luôn xoá file sau đó, và **báo lỗi nếu log thiếu "Successfully imported 2 credentials"** vì lệnh có thể thoát 0 khi hỏng. Dạng dữ liệu:
+- [x] **Step 1:** Test `ensure_env`: giữ nguyên `GEMINI_API_KEY` và mọi giá trị đã có; sinh các secret còn thiếu; hash bcrypt được bọc nháy đơn để Compose không hiểu nhầm `$`; thiếu `GEMINI_API_KEY` thì thoát với thông báo nêu đúng file và dòng cần thêm.
+- [x] **Step 2:** Test `build`: thay chỗ chèn `__CODE:route.js__` bằng nội dung file đã escape đúng JSON; kết quả đọc được bằng `json.loads`; tên file không tồn tại thì báo lỗi.
+- [x] **Step 3:** Viết code tới khi xanh. `bootstrap.py` khai báo `bcrypt` theo PEP 723 và làm lần lượt: kiểm Docker đang chạy → `ensure_env` → `docker compose up -d --wait` → schema → build workflow → import credential → import workflow → publish → chờ webhook trả 400 cho body rỗng (tối đa 60 giây).
+- [x] **Step 4:** Import credential: đưa JSON qua stdin vào `/tmp` trong container, chạy `n8n import:credentials --input=…`, luôn xoá file sau đó, và **báo lỗi nếu log thiếu "Successfully imported 2 credentials"** vì lệnh có thể thoát 0 khi hỏng. Dạng dữ liệu:
 
 ```json
 [{"id":"pgtriage","name":"App Postgres","type":"postgres","data":{"host":"postgres","port":5432,"database":"app","user":"…","password":"…","ssl":"disable"}},
  {"id":"gemini","name":"Gemini","type":"googlePalmApi","data":{"host":"https://generativelanguage.googleapis.com","apiKey":"…"}}]
 ```
 
-- [ ] **Step 5:** Workflow có `id` cố định `triagemain000001`. Sau mỗi lần import phải `publish:workflow --id=triagemain000001`. Commit.
+- [x] **Step 5:** Workflow có `id` cố định `triagemain000001`. Sau mỗi lần import phải `publish:workflow --id=triagemain000001`. Commit.
 
 ### Task 0.4: Thử cả đường đi
 
