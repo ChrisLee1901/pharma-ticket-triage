@@ -26,7 +26,7 @@ function parseGemini(item) {
     return result(null, "bad_json");
   }
   const strings = (v) => Array.isArray(v) && v.every((x) => typeof x === "string");
-  const valid = d && ("can_answer" in d
+  const valid = d && typeof d === "object" && ("can_answer" in d
     ? typeof d.can_answer === "boolean" && typeof d.reply === "string" && strings(d.cited_ids)
     : CATEGORIES.includes(d.category) && URGENCY.includes(d.urgency) && typeof d.summary === "string" &&
       strings(d.risk_flags) && d.risk_flags.every((f) => FLAGS.includes(f)) &&

@@ -149,9 +149,9 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT run_id, ticket_id, run_tag, prompt_version, category, urgency, summary, risk_flags, needs_account_data, search_query, passage_ids, route, reasons, reply, cited_ids, auto_eligible, llm_calls, tokens_in, tokens_out, error_code, review_url FROM triage_runs\nWHERE ticket_id = $1 AND run_tag = $2 AND NOT reasons @> '[\"llm_error\"]'",
+        "query": "SELECT run_id, ticket_id, run_tag, prompt_version, category, urgency, summary, risk_flags, needs_account_data, search_query, passage_ids, route, reasons, reply, cited_ids, auto_eligible, llm_calls, tokens_in, tokens_out, error_code, review_url,\n  ticket_text = $3 AS same_text\nFROM triage_runs r\nWHERE ticket_id = $1 AND run_tag = $2\n  -- A failed run may be tried again, unless a person already dealt with it or the text changed\n  AND (NOT reasons @> '[\"llm_error\"]' OR ticket_text <> $3 OR EXISTS (SELECT 1 FROM reviews v WHERE v.run_id = r.run_id))",
         "options": {
-          "queryReplacement": "={{ [$json.ticket_id, $json.run_tag] }}"
+          "queryReplacement": "={{ [$json.ticket_id, $json.run_tag, $json.text] }}"
         }
       },
       "id": "find-previous-run",
@@ -206,8 +206,10 @@
     {
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ $json }}",
-        "options": {}
+        "responseBody": "={{ $json.same_text ? {...$json, same_text: undefined} : {error: 'ticket_id was already used for a different text'} }}",
+        "options": {
+          "responseCode": "={{ $json.same_text ? 200 : 409 }}"
+        }
       },
       "id": "respond-with-saved-run",
       "name": "Respond with saved run",
@@ -573,10 +575,7 @@
             }
           ]
         },
-        "limitWaitTime": true,
-        "limitType": "afterTimeInterval",
-        "resumeAmount": 7,
-        "resumeUnit": "days",
+        "limitWaitTime": false,
         "options": {}
       },
       "id": "human-review-form",
@@ -591,7 +590,7 @@
     },
     {
       "parameters": {
-        "jsCode": "__CODE:review.js__\nconst form = $input.first().json;\n// After 7 days the wait ends without an answer; the ticket stays in review_queue\nif (!form[\"Quyết định\"]) return [];\nconst run = $(\"Save run\").first().json;\nconst { decision, finalReply, note } = readDecision({\n  choice: form[\"Quyết định\"], finalReply: form[\"Câu trả lời cho khách\"], note: form[\"Ghi chú nội bộ\"], draft: run.reply,\n});\nreturn [{ json: { values: [run.run_id, decision, finalReply, note] } }];"
+        "jsCode": "__CODE:review.js__\nconst form = $input.first().json;\nconst run = $(\"Save run\").first().json;\nconst { decision, finalReply, note } = readDecision({\n  choice: form[\"Quyết định\"], finalReply: form[\"Câu trả lời cho khách\"], note: form[\"Ghi chú nội bộ\"], draft: run.reply,\n});\nreturn [{ json: { values: [run.run_id, decision, finalReply, note] } }];"
       },
       "id": "read-decision",
       "name": "Read decision",

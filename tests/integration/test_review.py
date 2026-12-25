@@ -66,7 +66,7 @@ class ReviewTest(unittest.TestCase):
         self.assertEqual(sql(queued), "0")
 
     def test_escalated_ticket_with_html_survives_a_restart(self):
-        out = self.live("html", "<img src=x onerror=alert(1)>Khách uống thuốc xong nổi mẩn, khó thở")
+        out = self.live("html", "<img src=x onerror=alert(1)>{{ 7*7 }} Khách uống thuốc xong nổi mẩn, khó thở")
         self.assertEqual((out["route"], out["reply"]), ("ESCALATE", None))
         compose("restart", "n8n")
         compose("up", "-d", "--wait")
@@ -74,10 +74,19 @@ class ReviewTest(unittest.TestCase):
             html = r.read().decode("utf-8")
         self.assertNotIn("<img src=x", html)
         self.page.goto(out["review_url"])
-        self.assertIn("<img src=x onerror=alert(1)>", self.page.inner_text("body"))
+        self.assertIn("<img src=x onerror=alert(1)>{{ 7*7 }}", self.page.inner_text("body"))
         self.assertEqual(self.page.locator("img[src=x]").count(), 0)
         self.assertEqual(self.submit(out["review_url"], "Sửa", "Dạ, dược sĩ sẽ gọi ngay ạ.", "đã gọi"), "")
         self.assertEqual(self.wait_for_review(out["run_id"]), "edit|Dạ, dược sĩ sẽ gọi ngay ạ.|đã gọi")
+
+    def test_reviewed_ticket_is_not_reopened_after_an_llm_error(self):
+        ticket_id = f"it-reviewed-{RUN}"
+        text = "Phí giao hàng bao nhiêu?"
+        sql(f"""WITH r AS (INSERT INTO triage_runs (ticket_id, run_tag, mode, ticket_text, prompt_version, route, reasons, error_code)
+                VALUES ('{ticket_id}', 'live', 'live', '{text}', 'v4', 'ESCALATE', '["llm_error"]', '503') RETURNING run_id)
+                INSERT INTO reviews (run_id, decision, final_reply) SELECT run_id, 'edit', 'đã trả lời' FROM r""")
+        status, out = send(ticket_id, text, mode="live")
+        self.assertEqual((status, out["route"], out["llm_calls"]), (200, "ESCALATE", 0))
 
     def test_eval_ticket_creates_no_form(self):
         before = sql(WAITING, "n8n")

@@ -54,6 +54,12 @@ class PipelineTest(unittest.TestCase):
         self.assertEqual(send(first["ticket_id"], TICKETS["return"]), (200, first))
         self.assertEqual(sql(count), before)
 
+    def test_same_id_with_new_text_is_refused_not_swallowed(self):
+        ticket_id = self.result("return")["ticket_id"]
+        status, out = send(ticket_id, "Khách uống xong nổi mẩn, khó thở")
+        self.assertEqual(status, 409)
+        self.assertIn("ticket_id", out["error"])
+
     def test_bad_input_is_400(self):
         for ticket_id, text, mode in (("", "x", "eval"), ("x", " ", "eval"), ("x", "a" * 4001, "eval"), ("x", "x", "prod")):
             status, out = send(ticket_id, text, mode)

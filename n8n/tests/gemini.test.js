@@ -21,7 +21,7 @@ for (const [name, bad] of [
   ["category", { ...triage, category: "refund" }], ["urgency", { ...triage, urgency: "now" }],
   ["flag", { ...triage, risk_flags: ["scary"] }], ["flags not a list", { ...triage, risk_flags: null }],
   ["needs_account_data", { ...triage, needs_account_data: "no" }], ["search_query", { ...triage, search_query: null }],
-  ["null", null], ["draft reply", { can_answer: true, reply: null, cited_ids: [] }], ["draft ids", { can_answer: true, reply: "x", cited_ids: "KB-01" }],
+  ["null", null], ["a number", 5], ["text", "abc"], ["true", true], ["draft reply", { can_answer: true, reply: null, cited_ids: [] }], ["draft ids", { can_answer: true, reply: "x", cited_ids: "KB-01" }],
 ]) {
   test(`bad schema: ${name}`, () => assert.strictEqual(fail(reply(bad)), "bad_schema"));
 }

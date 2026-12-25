@@ -61,3 +61,19 @@ Các mốc dễ nhầm nhưng không mâu thuẫn: báo lỗi giao hàng 7 ngày
 - Thêm chỉ số `auto_and_correct` (28/35) **sau** khi chạy test, vì `auto_precision` (34/35) không xét nháp đúng hay sai. Chỉ số mới làm kết quả xấu hơn và trung thực hơn.
 - 2 trong 6 nháp bị tính sai thật ra đúng, chỉ khác cách viết so với nhãn. Giữ nguyên nhãn và số.
 - Không sửa prompt, luật, tìm kiếm hay nhãn sau khi thấy kết quả. Hướng sửa nằm trong `results/error_analysis.md`.
+
+## 25/12/2026: review cuối trước v1.0.0 (Phase 5)
+
+**Đã sửa sau khi đo.** Không mục nào đổi prompt, luật chọn đường, luật kiểm nháp, tìm kiếm hay kết quả đã đo:
+
+| Lỗi | Sửa |
+|---|---|
+| Cùng `ticket_id` nhưng nội dung mới: trả kết quả cũ, tin mới mất im lặng | Trả HTTP 409 |
+| Gemini trả JSON hợp lệ nhưng không phải object: `parseGemini` ném lỗi, ticket không được lưu | Thành `bad_schema`, chuyển người |
+| Ca `llm_error` đã có người xử lý mà gửi lại thì bị ghi đè | Trả kết quả đã lưu |
+| Form hết hạn sau 7 ngày, ticket kẹt trong hàng chờ với link chết | Bỏ giới hạn chờ (khác plan) |
+| Ticket chứa `{{ }}` có thể bị n8n tính như biểu thức | Thử trên n8n 3.7.6 không khai thác được; vẫn escape cho chắc |
+
+**Cố ý không sửa.** Hai lỗ trong `check_draft.js` (số tiền giống hotline 1800/1900; số sai do khách nêu) và đoạn `needs_human` ở hạng 2-3. Đây là luật đã đo, và plan cấm sửa luật sau khi thấy kết quả test. Đã ghi vào Limitations của README; sửa ở vòng sau cùng với bộ test mới.
+
+**Chính sách hư cấu thay cho chính sách viết lại:** luật 8 trong `CLAUDE.md` và dòng thứ hai của README trong plan nói "paraphrased from public help pages". Không áp dụng được nữa vì lý do ở đầu file này. README ghi là hư cấu.

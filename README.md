@@ -22,7 +22,7 @@ An n8n workflow that reads Vietnamese support tickets from pharmacies, sorts the
 | Auto-eligible: ticket safe to automate | 97.1% (34/35, 95% CI 85.5%-99.5%) | n/a |
 | Auto-eligible: ticket safe and draft correct | 80.0% (28/35, 95% CI 64.1%-90.0%) | n/a |
 
-Latency p50 4.73 s, p95 7.69 s, measured on a laptop against the free API. To check stability, 20 of the tickets were run twice more: 14 kept the same route all three times and 18 the same category.
+Latency p50 4.73 s, p95 7.69 s, measured on a laptop against the free API, counting only the attempt that succeeded. 8 of the 80 tickets first hit a 503 from Gemini and were resent by the test runner; in live use they would have gone to a person. To check stability, 20 of the tickets were run twice more: 14 kept the same route all three times and 18 the same category.
 
 A separate Claude Opus context graded 20 drafts against a [fixed rubric](eval/RUBRIC.md): 12 ready to send, 7 need an edit, 1 rejected.
 
@@ -92,7 +92,7 @@ The free Gemini tier may use what you send to improve Google products. Send made
 1. **Test set kept apart.** The policy base (30 passages), 30 dev tickets and 80 test tickets were hashed in [`data/SHA256SUMS`](data/SHA256SUMS) before the first measurement. The prompts, rules and baseline were written by a context that never opened the test tickets.
 2. **Separate roles.** Different Claude Opus contexts wrote the tickets, labelled the test set blind and settled disagreements. They agreed on 79 of 80 categories and all 80 escalation labels, which shows the [label guide](data/LABEL_GUIDE.md) is clear to one model, not that the labels are right.
 3. **Prompts chosen on dev only.** Four versions. v4 is v2 plus one section that separates policy questions from order lookups, without v3's examples. The selection rule gained a precision step after v1-v3 and before v4 ran. The reasons are in [`docs/decisions.md`](docs/decisions.md). The git tag `eval-freeze` marks the state before the test run.
-4. **One test run through the real webhook.** Transient API errors (429, 503) were retried by the runner and are counted in the report. Bad model output was not retried.
+4. **One test run through the real webhook.** Transient API errors (429, 503) were retried by the runner and are counted in the report. Bad model output was not retried. Prompts, routing, draft checks and search are unchanged since `eval-freeze`; later fixes touch duplicate tickets, the review form and one parser crash, and are listed in the decision log.
 5. **A plain baseline.** Keyword rules ([`eval/baseline.py`](eval/baseline.py)), written from the dev set and policies only.
 6. **Recount.** A separate Claude context recomputed the numbers from `results/raw/` with its own code, and they matched. It had seen the summary first, so this checks the arithmetic; it is not a blind replication. The stricter auto-eligible score was added after that review.
 
@@ -109,14 +109,18 @@ uv run eval/score.py                       # rebuild results/ from raw outputs
 - The samples are small: 30 risky and 50 answerable test tickets. Read the confidence intervals, not just the percentages.
 - The policies are invented. An early step read the public thuocsi.vn help pages, then found that the site's terms do not allow derived content. Those pages were discarded and the policies written for a fictional company with different figures ([details, in Vietnamese](docs/decisions.md)).
 - One model, one scored test run, temperature 0. Latency depends on the free tier and will differ elsewhere.
-- The number check compares values, not meaning. "7 hours" passes when the policy says "7 days", and numbers written as words and 1800/1900 hotline numbers are not checked.
+- The number check has known gaps, found in review after the test run and left alone so that the measured rules stay the published ones. It compares values, not meaning, so "7 hours" passes when the policy says "7 days". It trusts any number the customer wrote, so a draft can confirm a customer's wrong figure. It skips numbers written as words and anything shaped like a 1800/1900 hotline, including an amount such as 18000000.
+- A ticket goes to a person when its *top* passage is marked as unclear policy. If that passage ranks second or third, a draft may still cite it. No draft in the results did.
 - Two simultaneous requests with the same new ticket id are both processed; the last one is kept.
+- The policies are invented. An early step read the public thuocsi.vn help pages, then found that the site's terms do not allow derived content. Those pages were discarded and the policies written for a fictional company with different figures ([details, in Vietnamese](docs/decisions.md)).
+- One model, one scored test run, temperature 0. Latency depends on the free tier and will differ elsewhere.
+- The number check compares values, not meaning. "7 hours" passes when the policy says "7 days", and numbers written as words and 1800/1900 hotline numbers are not checked.
 
 ## What I would do next
 
 1. One search query per question in the ticket, then merge the results. This targets the most serious draft errors.
 2. Let tickets flagged only as "needs account data" try the draft step first, and check what that does to escalation recall.
-3. Compare each sentence of a draft with its cited passage, not only the numbers.
+3. Close the known gaps in the draft checks, and compare each sentence with its cited passage, not only the numbers. Then measure again on a new test set, because this one has been seen.
 4. Before any real use: have support staff label a sample of real, anonymised tickets, and run in shadow mode next to them.
 
 ## Tóm tắt tiếng Việt
