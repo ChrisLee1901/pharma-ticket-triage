@@ -77,3 +77,22 @@ Các mốc dễ nhầm nhưng không mâu thuẫn: báo lỗi giao hàng 7 ngày
 **Cố ý không sửa.** Hai lỗ trong `check_draft.js` (số tiền giống hotline 1800/1900; số sai do khách nêu) và đoạn `needs_human` ở hạng 2-3. Đây là luật đã đo, và plan cấm sửa luật sau khi thấy kết quả test. Đã ghi vào Limitations của README; sửa ở vòng sau cùng với bộ test mới.
 
 **Chính sách hư cấu thay cho chính sách viết lại:** luật 8 trong `CLAUDE.md` và dòng thứ hai của README trong plan nói "paraphrased from public help pages". Không áp dụng được nữa vì lý do ở đầu file này. README ghi là hư cấu.
+
+## 25/12/2026: vòng cải thiện thứ hai (v5 tới v7)
+
+**Dữ liệu.** Bộ test đầu đã bị xem lỗi nên từ đây chỉ là dữ liệu dev (110 ticket cùng 30 ticket dev). Một subagent Opus không đọc prompt, code hay kết quả viết 80 ticket mới (`test2`), cùng số ca phải chuyển người và số ca cần hai đoạn như bộ đầu. Ngữ cảnh khác gán nhãn mù: khớp 80/80 cả hai nhãn. Cùng model nên không chứng minh nhãn đúng. Khoá ở commit `b41c7af`, trước khi có kết quả dev của v5.
+
+**Đã đổi:**
+
+- Tìm kiếm: BM25 trên từ và cặp từ liền nhau, tìm riêng từng câu hỏi, đưa 6 đoạn (trước là 3) cho bước viết nháp. Thay full-text của Postgres vì `ts_rank` không tính độ hiếm của từ.
+- LLM 1 tách ticket thành từng câu hỏi, mỗi câu có loại `policy`, `status` hoặc `action`. Chỉ `policy` mới được viết nháp.
+- LLM 2 phải khai câu nào chưa trả lời được; có một câu là chuyển người.
+- Luật: nhóm `other` luôn chuyển người; nháp trích đoạn `needs_human` thì chặn; vá ba lỗ trong kiểm số.
+- v5 dùng cờ đúng/sai `needs_lookup` và chuyển thừa quá nhiều (đúng 56/80 trên bộ đầu, kém v4 là 60/80). v6 đổi sang ba loại. v7 sửa ba câu chữ.
+- v6 và v7 chỉ chạy trên một phần dev để tiết kiệm lượt (mọi ca phải chuyển người và các ca bản trước làm sai), nên không có điểm dev đầy đủ. Kết quả thô ở `results/raw/partial/`.
+
+**Chốt trước khi chạy test2 (tag `eval-freeze-2`):**
+
+- Chỉ số chính: "ticket xử lý đúng" = ca cần người thì chuyển, ca trả lời được thì có nháp đúng dữ kiện. So theo cặp với v4 (bản `v1.0.0`, chạy nguyên từ tag) bằng McNemar chính xác.
+- v7 bỏ sót nhiều ca phải chuyển người hơn v4 thì không thay v4, dù điểm chính cao hơn.
+- Mỗi bản chạy một lần. Kết quả thế nào cũng công bố. v4 có thể chạy sang hôm sau vì hạn mức 500 lượt/ngày.

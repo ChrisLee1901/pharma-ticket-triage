@@ -9,6 +9,8 @@ function reviewHtml({ run, ticketText, passages }) {
     "risk:human_request": "Khách muốn gặp người",
     "risk:prompt_injection": "Ticket có lệnh nhắm vào AI",
     needs_account_data: "Phải tra đơn hàng hoặc tài khoản của khách",
+    no_question: "AI không thấy câu hỏi nào trong ticket",
+    category_other: "Việc nằm ngoài các nhóm có chính sách",
     no_passage: "Kho chính sách không có đoạn phù hợp",
     kb_needs_human: "Chính sách về việc này chưa rõ, cần người quyết",
     llm_error: "AI không trả lời được",

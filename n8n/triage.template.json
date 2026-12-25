@@ -308,10 +308,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "__CODE:../../db/search.sql__",
-        "options": {
-          "queryReplacement": "={{ [$json.data?.search_query ?? ''] }}"
-        }
+        "query": "SELECT id, title, body, source_url, article_date::text, needs_human FROM kb_passages"
       },
       "id": "search-kb",
       "name": "Search KB",
@@ -331,7 +328,7 @@
     },
     {
       "parameters": {
-        "jsCode": "__CODE:route.js__\nconst { data: triage, tokensIn, tokensOut, errorCode } = $(\"Read triage\").first().json;\nconst passages = $input.all().map((i) => i.json).filter((p) => p.id);\nreturn [{ json: {\n  ...triage, passages, ...routeTicket({ triage, passages }),\n  llm_calls: 1, tokens_in: tokensIn, tokens_out: tokensOut, error_code: errorCode,\n} }];"
+        "jsCode": "__CODE:route.js__\n__CODE:rank.js__\nconst { data: triage, tokensIn, tokensOut, errorCode } = $(\"Read triage\").first().json;\nconst queries = (triage?.questions ?? []).map((q) => q.search_query);\nconst passages = searchPassages({\n  passages: $input.all().map((i) => i.json).filter((p) => p.id), queries, ticketText: $(\"Validate\").first().json.text,\n});\nreturn [{ json: {\n  ...triage, needs_account_data: triage?.questions.some((q) => q.kind !== \"policy\"), search_query: queries.join(\" | \"),\n  passages, ...routeTicket({ triage, passages }),\n  llm_calls: 1, tokens_in: tokensIn, tokens_out: tokensOut, error_code: errorCode,\n} }];"
       },
       "id": "router",
       "name": "Router",
@@ -377,7 +374,7 @@
     },
     {
       "parameters": {
-        "jsCode": "__CODE:requests.js__\nconst { passages } = $input.first().json;\nreturn [{ json: { request: draftRequest($(\"Load prompts\").first().json.draft_prompt, $(\"Validate\").first().json.text, passages) } }];"
+        "jsCode": "__CODE:requests.js__\nconst { questions, passages } = $input.first().json;\nreturn [{ json: { request: draftRequest($(\"Load prompts\").first().json.draft_prompt, $(\"Validate\").first().json.text, questions.map((q) => q.question), passages) } }];"
       },
       "id": "build-draft-request",
       "name": "Build draft request",

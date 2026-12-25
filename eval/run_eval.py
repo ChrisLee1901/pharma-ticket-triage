@@ -59,12 +59,12 @@ def run_eval(tickets, prompt, tag, out_path, url, sleep=time.sleep):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--split", choices=["dev", "test"], required=True)
+    parser.add_argument("--split", choices=["dev", "test", "test2"], required=True)
     parser.add_argument("--prompt", required=True)
     parser.add_argument("--tag", required=True)
     parser.add_argument("--limit", type=int, help="only the tickets whose id has the smallest sha256")
     args = parser.parse_args()
-    tickets = read_jsonl(ROOT / "data" / ("test_text.jsonl" if args.split == "test" else "dev.jsonl"))
+    tickets = read_jsonl(ROOT / "data" / ("dev.jsonl" if args.split == "dev" else f"{args.split}_text.jsonl"))
     if args.limit:
         tickets = sorted(tickets, key=lambda t: hashlib.sha256(t["id"].encode()).hexdigest())[:args.limit]
     url = f"http://localhost:{os.environ.get('N8N_PORT', '5678')}/webhook/ticket"

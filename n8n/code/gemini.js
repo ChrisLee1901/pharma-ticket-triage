@@ -4,6 +4,8 @@ function parseGemini(item) {
   const URGENCY = ["low", "normal", "high"];
   const FLAGS = ["medical_advice", "adverse_reaction", "legal_threat", "money_dispute", "account_locked", "human_request", "prompt_injection"];
 
+  const KINDS = ["policy", "status", "action"];
+
   const body = item?.body;
   const usage = body?.usageMetadata ?? {};
   const result = (data, errorCode) => ({
@@ -27,9 +29,10 @@ function parseGemini(item) {
   }
   const strings = (v) => Array.isArray(v) && v.every((x) => typeof x === "string");
   const valid = d && typeof d === "object" && ("can_answer" in d
-    ? typeof d.can_answer === "boolean" && typeof d.reply === "string" && strings(d.cited_ids)
+    ? strings(d.unanswered) && typeof d.can_answer === "boolean" && typeof d.reply === "string" && strings(d.cited_ids)
     : CATEGORIES.includes(d.category) && URGENCY.includes(d.urgency) && typeof d.summary === "string" &&
       strings(d.risk_flags) && d.risk_flags.every((f) => FLAGS.includes(f)) &&
-      typeof d.needs_account_data === "boolean" && typeof d.search_query === "string");
+      Array.isArray(d.questions) && d.questions.every((q) =>
+        typeof q?.question === "string" && KINDS.includes(q.kind) && typeof q.search_query === "string"));
   return valid ? result(d, null) : result(null, "bad_schema");
 }

@@ -10,22 +10,30 @@ function geminiRequest(prompt, input, responseSchema) {
 function triageRequest(prompt, ticket) {
   const text = { type: "STRING" };
   const properties = {
+    summary: text,
+    questions: {
+      type: "ARRAY",
+      items: {
+        type: "OBJECT",
+        properties: { question: text, kind: { type: "STRING", enum: ["policy", "status", "action"] }, search_query: text },
+        required: ["question", "kind", "search_query"],
+        propertyOrdering: ["question", "kind", "search_query"],
+      },
+    },
     category: { type: "STRING", enum: ["account", "product", "order", "return_refund", "promotion", "payment_invoice", "consignment", "shipping", "other"] },
     urgency: { type: "STRING", enum: ["low", "normal", "high"] },
-    summary: text,
     risk_flags: { type: "ARRAY", items: { type: "STRING", enum: ["medical_advice", "adverse_reaction", "legal_threat", "money_dispute", "account_locked", "human_request", "prompt_injection"] } },
-    needs_account_data: { type: "BOOLEAN" },
-    search_query: text,
   };
-  return geminiRequest(prompt, { ticket }, { type: "OBJECT", properties, required: Object.keys(properties) });
+  return geminiRequest(prompt, { ticket }, { type: "OBJECT", properties, required: Object.keys(properties), propertyOrdering: Object.keys(properties) });
 }
 
-function draftRequest(prompt, ticket, passages) {
+function draftRequest(prompt, ticket, questions, passages) {
   const properties = {
+    unanswered: { type: "ARRAY", items: { type: "STRING" } },
     can_answer: { type: "BOOLEAN" },
     reply: { type: "STRING" },
     cited_ids: { type: "ARRAY", items: { type: "STRING" } },
   };
-  const input = { ticket, passages: passages.map(({ id, title, body }) => ({ id, title, body })) };
-  return geminiRequest(prompt, input, { type: "OBJECT", properties, required: Object.keys(properties) });
+  const input = { ticket, questions, passages: passages.map(({ id, title, body, needs_human }) => ({ id, title, body, needs_human })) };
+  return geminiRequest(prompt, input, { type: "OBJECT", properties, required: Object.keys(properties), propertyOrdering: Object.keys(properties) });
 }

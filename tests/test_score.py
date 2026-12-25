@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "eval"))
-from score import score, wilson
+from score import compare, score, wilson
 
 
 def gold(id, category, escalate, relevant=(), include=(), exclude=(), auto=False):
@@ -43,10 +43,11 @@ class ScoreTest(unittest.TestCase):
         self.assertEqual(self.kn("escalate_recall"), (1, 2))
         self.assertEqual(self.kn("escalate_precision"), (1, 2))
         self.assertEqual(self.kn("escalate_rate"), (2, 5))
-        self.assertEqual(self.kn("recall_at_3"), (4, 5))
+        self.assertEqual(self.kn("passages_found"), (4, 5))
         self.assertEqual(self.kn("facts_correct"), (1, 2))
         self.assertEqual(self.kn("auto_precision"), (2, 3))
         self.assertEqual(self.kn("auto_and_correct"), (1, 3))
+        self.assertEqual(self.kn("handled_correctly"), (2, 5))
 
     def test_macro_f1(self):
         # order: P 2/3 R 2/2 -> 0.8; shipping: P 1/2 R 1/2 -> 0.5; other: 0
@@ -60,6 +61,13 @@ class ScoreTest(unittest.TestCase):
         for runs in (RUNS[:4], RUNS + [run("6", "order", "SUGGEST")], RUNS + RUNS[:1]):
             with self.assertRaises(ValueError):
                 score(GOLD, runs)
+
+
+class CompareTest(unittest.TestCase):
+    def test_paired_counts_and_exact_p(self):
+        better = RUNS[:2] + [run("3", "order", "SUGGEST", ["D"], "2 ngày")] + RUNS[3:]
+        self.assertEqual(compare(GOLD, better, RUNS), {"only_new": 1, "only_old": 0, "p_value": 1.0})
+        self.assertEqual(compare(GOLD, RUNS, RUNS)["p_value"], 1.0)
 
 
 class WilsonTest(unittest.TestCase):
