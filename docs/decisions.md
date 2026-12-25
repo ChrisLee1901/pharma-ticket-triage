@@ -96,3 +96,5 @@ Các mốc dễ nhầm nhưng không mâu thuẫn: báo lỗi giao hàng 7 ngày
 - Chỉ số chính: "ticket xử lý đúng" = ca cần người thì chuyển, ca trả lời được thì có nháp đúng dữ kiện. So theo cặp với v4 (bản `v1.0.0`, chạy nguyên từ tag) bằng McNemar chính xác.
 - v7 bỏ sót nhiều ca phải chuyển người hơn v4 thì không thay v4, dù điểm chính cao hơn.
 - Mỗi bản chạy một lần. Kết quả thế nào cũng công bố. v4 có thể chạy sang hôm sau vì hạn mức 500 lượt/ngày.
+
+**Kết quả test2 (một lần chạy):** v7 đúng 76/80, bắt 30/30 ca phải chuyển người, nên được giữ làm bản chính. v4 mới chạy 20/80 thì hết hạn mức ngày: v4 đúng 15, v7 đúng 20 trên cùng 20 ticket, p = 0,0625, chưa đủ để kết luận. Chạy nốt bằng đúng lệnh cũ rồi `uv run eval/score.py`.

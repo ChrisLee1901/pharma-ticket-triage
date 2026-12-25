@@ -1,0 +1,20 @@
+{"ticket_id": "TEST2-29", "grade": "accept", "reason": "Đúng KB-15: tiền về tài khoản ngân hàng, khai ở mục Thông tin nhận tiền, chưa khai thì lệnh hoàn bị treo."}
+{"ticket_id": "TEST2-65", "grade": "accept", "reason": "Đúng mốc dưới 8 tháng và giải thích được vì sao hàng 9 tháng không có nhãn; câu cuối về trả hàng hơi thừa nhưng đúng KB-04."}
+{"ticket_id": "TEST2-42", "grade": "accept", "reason": "Đúng mức tối đa 8 ngày làm việc cho huyện đảo, đủ mốc tính và cảnh báo mưa bão, lễ Tết."}
+{"ticket_id": "TEST2-45", "grade": "accept", "reason": "Đủ cả hai ý: video mở thùng liên tục thấy mã đơn và hạn 7 ngày từ lúc Đã giao."}
+{"ticket_id": "TEST2-10", "grade": "accept", "reason": "Đúng KB-02: tạm dừng 2 giờ rồi tự mở, nói rõ không cần nhờ sàn."}
+{"ticket_id": "TEST2-34", "grade": "accept", "reason": "Nêu mức mới 1.500.000đ, ngày áp dụng, phí 45.000đ và cách xét sau khi trừ mã, đủ ý khách hỏi."}
+{"ticket_id": "TEST2-06", "grade": "edit", "reason": "Khách hỏi chậm nhất lúc nào nhưng nháp chỉ ghi 45 phút, thiếu điều kiện đơn sang Đang đóng gói thì hết sửa dù chưa đủ 45 phút."}
+{"ticket_id": "TEST2-60", "grade": "accept", "reason": "Đúng cách huỷ đơn Chờ xác nhận và ngưỡng 5 đơn tự huỷ trong 60 ngày."}
+{"ticket_id": "TEST2-17", "grade": "edit", "reason": "Kho ghi miền Bắc 3 ngày, nháp tự thêm thành 3 ngày làm việc nên khách có thể sắp người nhận sai ngày; cũng thiếu lưu ý có thể chậm dịp mưa bão, lễ Tết."}
+{"ticket_id": "TEST2-67", "grade": "accept", "reason": "Nêu đúng nguyên nhân theo KB-07: bớt hàng làm tổng tiền dưới điều kiện nên mã bị gỡ."}
+{"ticket_id": "TEST2-57", "grade": "accept", "reason": "Trả lời đủ: có trả lại phần chênh lệch, trong 4 ngày làm việc."}
+{"ticket_id": "TEST2-31", "grade": "accept", "reason": "Đúng KB-30: chỉ đơn hàng lạnh bị tạm dừng, khẩu trang và bông băng đặt bình thường."}
+{"ticket_id": "TEST2-20", "grade": "accept", "reason": "Trả lời đủ hai việc: thẻ Hồ sơ tải PDF và nút Báo khi có hàng giữ 90 ngày."}
+{"ticket_id": "TEST2-71", "grade": "accept", "reason": "Đúng hạn 21 ngày cho lỗi chất lượng, đủ cách gửi yêu cầu và nói rõ sàn chịu phí thu hồi."}
+{"ticket_id": "TEST2-13", "grade": "reject", "reason": "Không trả lời câu chính là có trả hết được không: 1 triệu là 25% đơn 4 triệu, vượt trần 15% (600.000đ), nhưng nháp chỉ chép luật nên khách dễ tưởng trả hết được."}
+{"ticket_id": "TEST2-61", "grade": "accept", "reason": "Đủ nơi báo (mục Ký gửi) và thời hạn chốt công nợ 15 ngày theo KB-26."}
+{"ticket_id": "TEST2-18", "grade": "accept", "reason": "Áp đúng luật tính trước khi trừ mã: 830.000đ đạt mức 800.000đ, không cần mua thêm."}
+{"ticket_id": "TEST2-74", "grade": "accept", "reason": "Đủ hai ý khách hỏi: báo trước 5 ngày làm việc và phí thu hồi 40.000đ."}
+{"ticket_id": "TEST2-27", "grade": "accept", "reason": "Đúng KB-23: đang đóng gói vẫn bổ sung được, cho tới khi đơn sang Đang giao."}
+{"ticket_id": "TEST2-39", "grade": "accept", "reason": "Giải thích đúng: mã đổi điểm là mã của sàn nên không gộp với mã sàn tặng; chữ nếu hơi rào đón nhưng không sai."}

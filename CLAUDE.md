@@ -2,7 +2,7 @@
 
 Workflow n8n phân loại ticket CSKH của sàn dược B2B, gợi ý trả lời có trích nguồn, chuyển ca khó cho người. Dự án cá nhân cho CV (JD: AI & Automation Intern, Customer Function). Demo chạy trên máy; **số liệu đo thật là sản phẩm chính**.
 
-**Trạng thái:** xong Phase 0-5 (`v1.0.0`), số liệu trong `results/`. Phase 6 chưa làm. Cập nhật dòng này khi xong mỗi phase.
+**Trạng thái:** xong Phase 0-5 (`v1.0.0`) và vòng cải thiện v7, số liệu trong `results/`. Còn dở: chạy v4 trên `test2` (20/80) và đo độ ổn định v7. Phase 6 chưa làm. Cập nhật dòng này khi xong mỗi phase.
 
 ## Đọc gì
 
@@ -38,7 +38,7 @@ Workflow n8n phân loại ticket CSKH của sàn dược B2B, gợi ý trả l�
 uv run scripts/bootstrap.py              # dựng tất cả, chạy lại được
 node --test "n8n/tests/*.test.js"         # test luật
 uv run python -m unittest discover tests # test script
-uv run eval/run_eval.py --split dev --prompt v1 --tag dev-v1
+uv run eval/run_eval.py --split dev --prompt v7 --tag dev-v7
 uv run eval/score.py
 ```
 
