@@ -35,11 +35,11 @@ Xong phase: chạy lại mọi test, merge vào main, cập nhật dòng Trạng
 
 **Files:** Create `kb/passages.jsonl`, `scripts/check_data.py`; Test `tests/test_check_data.py`
 
-- [ ] **Step 1:** Đọc điều khoản sử dụng trên `thuocsi.vn` và `hotro.thuocsi.vn`. Điều khoản cấm rõ việc diễn đạt lại thì đổi sang công ty hư cấu với chính sách tự đặt, ghi vào `docs/decisions.md`. Không thấy điều khoản thì ghi lại là không thấy.
-- [ ] **Step 2:** Test `check_kb(rows) -> list[str]`: báo lỗi khi trùng `id`, thiếu `source_url` hay ngày, `body` ngoài khoảng 200-900 ký tự, `topic` ngoài 9 nhóm, hoặc có dãy 9 chữ số trở lên. Viết code tới khi xanh.
-- [ ] **Step 3:** Viết 25-30 đoạn bằng lời mình, mỗi đoạn một ý, phủ 8 nhóm đầu (trừ `other`). Bắt đầu từ các link trong `docs/research/2026-12-25-research.md`, mỗi lần tải tối đa 4 trang song song. Bắt buộc có: hạn trả hàng, lỗi chất lượng, hàng đông lạnh, đặt nhầm, cận date, hoàn tiền, huỷ đơn và khoá tài khoản, phí giao từ 01/11/2026, thời gian giao, COD và hạn chuyển khoản, đặt cọc, thông tin hoá đơn, điểm tích luỹ, thùng lạnh, ký gửi.
-- [ ] **Step 4:** Hai bài nói khác nhau: bài có ngày hiệu lực mới hơn thì dùng bài đó; không rõ bài nào còn hiệu lực thì đặt `needs_human: true`. Liệt kê các chỗ khác nhau vào `docs/decisions.md`; đây là nội dung hay cho README.
-- [ ] **Step 5:** `uv run scripts/check_data.py kb` in `OK`. Commit.
+- [x] **Step 1:** Đọc điều khoản sử dụng trên `thuocsi.vn` và `hotro.thuocsi.vn`. Điều khoản cấm rõ việc diễn đạt lại thì đổi sang công ty hư cấu với chính sách tự đặt, ghi vào `docs/decisions.md`. Không thấy điều khoản thì ghi lại là không thấy.
+- [x] **Step 2:** Test `check_kb(rows) -> list[str]`: báo lỗi khi trùng `id`, thiếu `source_url` hay ngày, `body` ngoài khoảng 200-900 ký tự, `topic` ngoài 9 nhóm, hoặc có dãy 9 chữ số trở lên. Viết code tới khi xanh.
+- [x] **Step 3:** Viết 25-30 đoạn bằng lời mình, mỗi đoạn một ý, phủ 8 nhóm đầu (trừ `other`). Bắt đầu từ các link trong `docs/research/2026-12-25-research.md`, mỗi lần tải tối đa 4 trang song song. Bắt buộc có: hạn trả hàng, lỗi chất lượng, hàng đông lạnh, đặt nhầm, cận date, hoàn tiền, huỷ đơn và khoá tài khoản, phí giao từ 01/11/2026, thời gian giao, COD và hạn chuyển khoản, đặt cọc, thông tin hoá đơn, điểm tích luỹ, thùng lạnh, ký gửi.
+- [x] **Step 4:** Hai bài nói khác nhau: bài có ngày hiệu lực mới hơn thì dùng bài đó; không rõ bài nào còn hiệu lực thì đặt `needs_human: true`. Liệt kê các chỗ khác nhau vào `docs/decisions.md`; đây là nội dung hay cho README.
+- [x] **Step 5:** `uv run scripts/check_data.py kb` in `OK`. Commit.
 
 ### Task 1.2: Hướng dẫn nhãn và ticket (subagent B, C)
 
