@@ -35,13 +35,13 @@ Xong phase: chạy lại mọi test, merge vào main, cập nhật dòng Trạng
 
 **Files:** Create `.gitignore`, `.env.example`, `LICENSE`, `docker-compose.yml`, `scripts/scan_public.py`; Test `tests/test_scan_public.py`
 
-- [ ] **Step 1:** `.gitignore` gồm `.env`, `.venv/`, `__pycache__/`, `graphify-out/`, `*.decrypted.json`. Kiểm `git check-ignore .env` in ra `.env`.
-- [ ] **Step 2:** Viết `docker-compose.yml`:
+- [x] **Step 1:** `.gitignore` gồm `.env`, `.venv/`, `__pycache__/`, `graphify-out/`, `*.decrypted.json`. Kiểm `git check-ignore .env` in ra `.env`.
+- [x] **Step 2:** Viết `docker-compose.yml`:
   - `postgres:18`, volume riêng, healthcheck `pg_isready`, `127.0.0.1:5433:5432`, hai database `n8n` và `app`.
   - `docker.n8n.io/n8nio/n8n:3.7.6`, `127.0.0.1:5678:5678`, mount `./n8n/workflows:/files:ro`, chờ Postgres khoẻ.
   - Biến n8n: `DB_TYPE=postgresdb`, `DB_POSTGRESDB_*`, `N8N_ENCRYPTION_KEY`, `N8N_WEBHOOK_URL=http://localhost:5678/`, `GENERIC_TIMEZONE=Asia/Ho_Chi_Minh`, `N8N_DIAGNOSTICS_ENABLED=false`, `N8N_INSTANCE_OWNER_MANAGED_BY_ENV=true` cùng `_EMAIL=owner@example.com`, `_FIRST_NAME`, `_LAST_NAME`, `_PASSWORD_HASH`.
-- [ ] **Step 3:** Viết test cho `scan(paths) -> list[str]` của `scan_public.py`: bắt được chuỗi dạng key Google (`AIza` + 35 ký tự), mọi giá trị dài từ 8 ký tự trong `.env`, dãy 9-15 chữ số trong `kb/`, `data/`, `docs/`, địa chỉ email khác `example.com`; file sạch trả danh sách rỗng. Chạy thấy đỏ, viết code, chạy thấy xanh.
-- [ ] **Step 4:** `docker compose config -q` không lỗi. Commit `chore: compose stack and public scan`.
+- [x] **Step 3:** Viết test cho `scan(paths) -> list[str]` của `scan_public.py`: bắt được chuỗi dạng key Google (`AIza` + 35 ký tự), mọi giá trị dài từ 8 ký tự trong `.env`, dãy 9-15 chữ số trong `kb/`, `data/`, `docs/`, địa chỉ email khác `example.com`; file sạch trả danh sách rỗng. Chạy thấy đỏ, viết code, chạy thấy xanh.
+- [x] **Step 4:** `docker compose config -q` không lỗi. Commit `chore: compose stack and public scan`.
 
 Script chỉ quét file do git theo dõi hoặc sắp commit. Hotline `1800 2038` không bị báo.
 

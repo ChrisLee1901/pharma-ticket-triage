@@ -4,3 +4,4 @@ __pycache__/
 graphify-out/
 *.decrypted.json
 .superpowers/
+.worktrees/
