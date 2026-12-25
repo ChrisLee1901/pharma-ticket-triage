@@ -117,7 +117,8 @@ def main():
     env = ensure_env(ROOT / ".env")
     print("starting containers (the first run downloads images)")
     compose("up", "-d", "--wait")
-    psql(env, (ROOT / "db/schema.sql").read_text("utf-8"))
+    for name in ("schema.sql", "queue.sql"):
+        psql(env, (ROOT / "db" / name).read_text("utf-8"))
     seed.seed(lambda sql: psql(env, sql))
     workflow = build_workflow.main()
     # Each n8n CLI call takes ~10 s to start, so the two imports run side by side
