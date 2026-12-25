@@ -68,7 +68,7 @@
     {
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ {error: 'bad input'} }}",
+        "responseBody": "={{ {error: 'bad input', build: '__BUILD__'} }}",
         "options": {
           "responseCode": 400
         }

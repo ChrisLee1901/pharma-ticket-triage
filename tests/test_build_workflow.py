@@ -24,6 +24,15 @@ class BuildTest(unittest.TestCase):
         with self.assertRaises(FileNotFoundError):
             build('{"a": "__CODE:nope.js__"}', self.dir)
 
+    def test_build_id_changes_with_content(self):
+        (self.dir / "a.js").write_text("1", encoding="utf-8")
+        ids = []
+        for code in ("1", "1", "2"):
+            (self.dir / "a.js").write_text(code, encoding="utf-8")
+            ids.append(json.loads(build('{"b": "__BUILD__", "a": "__CODE:a.js__"}', self.dir))["b"])
+        self.assertEqual(ids[0], ids[1])
+        self.assertNotEqual(ids[1], ids[2])
+
 
 if __name__ == "__main__":
     unittest.main()

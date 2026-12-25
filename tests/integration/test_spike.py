@@ -1,4 +1,4 @@
-"""Needs the running stack and spends one Gemini call: uv run python -m unittest tests.integration.test_spike"""
+"""Needs the running stack and spends one Gemini call: uv run tests/integration/test_spike.py"""
 import json
 import os
 import subprocess

@@ -79,10 +79,10 @@ Script chỉ quét file do git theo dõi hoặc sắp commit. Hotline `1800 2038
 
 **Files:** Create `n8n/triage.template.json`, `tests/integration/test_spike.py`
 
-- [ ] **Step 1:** Workflow tối thiểu: Webhook (Respond bằng node riêng) → HTTP Request tới `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent` bằng credential `googlePalmApi`, có `responseMimeType: application/json` và `responseSchema` → Postgres insert → Respond kèm `review_url` → Wait "On Form Submitted" → Postgres insert `reviews`.
-- [ ] **Step 2:** `test_spike.py` gửi một ticket, kiểm HTTP 200, `category` thuộc danh sách, có một dòng trong `triage_runs`, và `review_url` mở ra HTTP 200.
-- [ ] **Step 3:** Mở `review_url` bằng trình duyệt (claude-in-chrome), kiểm ô trả lời có sẵn nội dung và sửa được, bấm gửi, kiểm có dòng trong `reviews`.
-- [ ] **Step 4:** Export workflow đang chạy và so với template; đưa các trường n8n tự thêm mà cần thiết vào template.
-- [ ] **Step 5:** `docker compose down -v` (chỉ volume của dự án này, lúc này chỉ có dữ liệu thử), chạy lại `bootstrap.py` và `test_spike.py`. Phải đạt. Commit, tạo repo GitHub, quét, push.
+- [x] **Step 1:** Workflow tối thiểu: Webhook (Respond bằng node riêng) → HTTP Request tới `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent` bằng credential `googlePalmApi`, có `responseMimeType: application/json` và `responseSchema` → Postgres insert → Respond kèm `review_url` → Wait "On Form Submitted" → Postgres insert `reviews`.
+- [x] **Step 2:** `test_spike.py` gửi một ticket, kiểm HTTP 200, `category` thuộc danh sách, có một dòng trong `triage_runs`, và `review_url` mở ra HTTP 200.
+- [x] **Step 3:** Mở `review_url` bằng trình duyệt (claude-in-chrome), kiểm ô trả lời có sẵn nội dung và sửa được, bấm gửi, kiểm có dòng trong `reviews`.
+- [x] **Step 4:** Export workflow đang chạy và so với template; đưa các trường n8n tự thêm mà cần thiết vào template.
+- [x] **Step 5:** `docker compose down -v` (chỉ volume của dự án này, lúc này chỉ có dữ liệu thử), chạy lại `bootstrap.py` và `test_spike.py`. Phải đạt. Commit, tạo repo GitHub, quét, push.
 
 **Nếu bí quá 30 phút ở Step 1:** dựng luồng này trong giao diện n8n qua trình duyệt, export JSON rồi dùng bản đó làm template. Form Wait không chạy thì thay bằng workflow thứ hai dùng Form Trigger nhận `run_id`. Ghi vào `docs/decisions.md`.

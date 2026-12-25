@@ -5,6 +5,7 @@
 """Bring the whole demo up from a GEMINI_API_KEY. Safe to run again."""
 import json
 import os
+import re
 import secrets
 import subprocess
 import sys
@@ -87,23 +88,24 @@ def import_credentials(env, gemini_host=GEMINI_HOST):
         sys.exit("Credential import failed:\n" + log[-2000:])
 
 
-def wait_for_webhook(url, seconds=60):
-    """The published workflow is live once it rejects an empty body with 400."""
+def wait_for_webhook(url, workflow, seconds=60):
+    """An empty body gets a 400 naming the build that answered; wait for the one just imported."""
     deadline = time.time() + seconds
-    status = None
+    last = None
     while time.time() < deadline:
         request = urllib.request.Request(url, b"{}", {"Content-Type": "application/json"})
         try:
             with urllib.request.urlopen(request, timeout=10) as r:
-                status = r.status
+                last = f"HTTP {r.status}"
         except urllib.error.HTTPError as e:
-            status = e.code
+            last = f"HTTP {e.code} {e.read().decode('utf-8', 'replace')[:200]}"
+            build = re.search(r'"build":"(\w+)"', last)
+            if e.code == 400 and build and build[1] in workflow:
+                return
         except OSError as e:
-            status = e
-        if status == 400:
-            return
+            last = e
         time.sleep(1)
-    sys.exit(f"Webhook {url} is not ready after {seconds}s (last answer: {status}). See: docker compose logs n8n")
+    sys.exit(f"Webhook {url} is not ready after {seconds}s (last answer: {last}). See: docker compose logs n8n")
 
 
 def main():
@@ -115,7 +117,7 @@ def main():
     print("starting containers (the first run downloads images)")
     compose("up", "-d", "--wait")
     psql(env, (ROOT / "db/schema.sql").read_text("utf-8"))
-    build_workflow.main()
+    workflow = build_workflow.main()
     # Each n8n CLI call takes ~10 s to start, so the two imports run side by side
     with ThreadPoolExecutor() as pool:
         for job in (pool.submit(import_credentials, env),
@@ -123,7 +125,7 @@ def main():
             job.result()
     compose("exec", "-T", "n8n", "n8n", "publish:workflow", f"--id={WORKFLOW_ID}")
     base = f"http://localhost:{os.environ.get('N8N_PORT') or env.get('N8N_PORT') or 5678}"
-    wait_for_webhook(f"{base}/webhook/ticket")
+    wait_for_webhook(f"{base}/webhook/ticket", workflow)
     print(f"ready: POST {base}/webhook/ticket, n8n editor {base} (owner@example.com, password in .env)")
 
 
