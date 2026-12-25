@@ -51,17 +51,17 @@ Xong phase: chạy lại mọi test, merge vào main, cập nhật dòng Trạng
 
 ### Task 4.3: Test một lần, độ ổn định
 
-- [ ] **Step 1:** Kiểm `sha256sum -c data/SHA256SUMS` đạt, còn ít nhất 200 lượt (còn 130-199 thì bỏ Step 3).
-- [ ] **Step 2:** `--split test --prompt <đã chọn> --tag test`, khoảng 11 phút. Lỗi hạ tầng thì chạy tiếp cùng tag. Lỗi code buộc phải sửa thì ghi vào `docs/decisions.md` và công bố rằng test đã chạy lại.
-- [ ] **Step 3:** Độ ổn định: 20 ticket có sha256 của `id` nhỏ nhất, thêm hai lượt tag `rep1`, `rep2`, khoảng 6 phút. Báo tỉ lệ ticket có cùng `route` cả 3 lần và cùng `category` cả 3 lần.
-- [ ] **Step 4:** Chạy baseline trên test (không tốn lượt).
+- [x] **Step 1:** Kiểm `sha256sum -c data/SHA256SUMS` đạt, còn ít nhất 200 lượt (còn 130-199 thì bỏ Step 3).
+- [x] **Step 2:** `--split test --prompt <đã chọn> --tag test`, khoảng 11 phút. Lỗi hạ tầng thì chạy tiếp cùng tag. Lỗi code buộc phải sửa thì ghi vào `docs/decisions.md` và công bố rằng test đã chạy lại.
+- [x] **Step 3:** Độ ổn định: 20 ticket có sha256 của `id` nhỏ nhất, thêm hai lượt tag `rep1`, `rep2`, khoảng 6 phút. Báo tỉ lệ ticket có cùng `route` cả 3 lần và cùng `category` cả 3 lần.
+- [x] **Step 4:** Chạy baseline trên test (không tốn lượt).
 
 ### Task 4.4: Chấm nháp và báo cáo
 
 **Files:** Create `eval/RUBRIC.md`, `results/draft_grades.jsonl`, `results/summary.json`, `results/report.md`
 
-- [ ] **Step 1:** Viết `RUBRIC.md` trước khi xem nháp: **accept** (gửi được ngay), **edit** (đúng nhưng cần sửa lời hoặc thêm ý), **reject** (sai, thiếu ý chính hoặc gây hiểu nhầm); kèm điểm đúng và đúng trọng tâm, mỗi mục 0-2.
-- [ ] **Step 2:** Subagent `opus` mới chấm 20 nháp `SUGGEST` có sha256 của `id` nhỏ nhất. Chỉ đưa ticket, nháp, các đoạn chính sách và rubric; không đưa nhãn, tên prompt hay mục đích dự án. Ít hơn 20 nháp thì chấm hết và ghi đúng số.
-- [ ] **Step 3:** `score.py` sinh `summary.json` (mỗi chỉ số có `k`, `n`, `value`, `ci95`; kèm ngày, model, prompt, commit, `labelled_by`, `graded_by`) và `report.md`: bảng dev, bảng test so với baseline, ma trận nhầm lẫn, mọi ca bỏ sót chuyển người, số lần từng luật kiểm nháp chặn.
-- [ ] **Step 4:** Subagent `opus` khác tính lại mọi con số chính từ `results/raw/` bằng code tự viết. Lệch thì tìm nguyên nhân trước khi đi tiếp.
-- [ ] **Step 5:** Viết mục phân tích lỗi: 3-5 kiểu lỗi có ví dụ, và đề xuất cải thiện cho từng kiểu. Từ lúc này được xem test. Commit.
+- [x] **Step 1:** Viết `RUBRIC.md` trước khi xem nháp: **accept** (gửi được ngay), **edit** (đúng nhưng cần sửa lời hoặc thêm ý), **reject** (sai, thiếu ý chính hoặc gây hiểu nhầm); kèm điểm đúng và đúng trọng tâm, mỗi mục 0-2.
+- [x] **Step 2:** Subagent `opus` mới chấm 20 nháp `SUGGEST` có sha256 của `id` nhỏ nhất. Chỉ đưa ticket, nháp, các đoạn chính sách và rubric; không đưa nhãn, tên prompt hay mục đích dự án. Ít hơn 20 nháp thì chấm hết và ghi đúng số.
+- [x] **Step 3:** `score.py` sinh `summary.json` (mỗi chỉ số có `k`, `n`, `value`, `ci95`; kèm ngày, model, prompt, commit, `labelled_by`, `graded_by`) và `report.md`: bảng dev, bảng test so với baseline, ma trận nhầm lẫn, mọi ca bỏ sót chuyển người, số lần từng luật kiểm nháp chặn.
+- [x] **Step 4:** Subagent `opus` khác tính lại mọi con số chính từ `results/raw/` bằng code tự viết. Lệch thì tìm nguyên nhân trước khi đi tiếp.
+- [x] **Step 5:** Viết mục phân tích lỗi: 3-5 kiểu lỗi có ví dụ, và đề xuất cải thiện cho từng kiểu. Từ lúc này được xem test. Commit.

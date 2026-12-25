@@ -53,3 +53,11 @@ Các mốc dễ nhầm nhưng không mâu thuẫn: báo lỗi giao hàng 7 ngày
 - Luật chọn trong plan (recall → macro-F1 → số phiên bản nhỏ) không nhìn tới chuyển thừa, đúng thứ v4 sửa. Bổ sung **trước khi thấy kết quả v4**: recall → precision chuyển người → macro-F1 → số phiên bản nhỏ. Luật mới không đổi thứ hạng giữa v1, v2, v3.
 
 **Sau khi chạy v4.** Recall 11/11, precision 11/14, macro-F1 0,968. Chọn **v4** và đặt làm bản đang dùng. Chênh lệch với v2 chỉ là 2 ticket chuyển thừa ít hơn trên 30 ticket: đủ để chọn, không đủ để nói v4 tốt hơn v2 nói chung. Không sửa luật JavaScript hay câu tìm kiếm.
+
+## 25/12/2026: đo trên test (Task 4.3, 4.4)
+
+- Test chạy đúng một lần bằng v4 sau tag `eval-freeze`. 10 lần Gemini trả 503 được gửi lại; không có câu trả lời hỏng nào bị chạy lại.
+- Một subagent viết code riêng tính lại và khớp mọi số. Nó có xem `summary.json` trước khi viết code, nên đây là kiểm tra cách tính, không phải kiểm tra mù.
+- Thêm chỉ số `auto_and_correct` (28/35) **sau** khi chạy test, vì `auto_precision` (34/35) không xét nháp đúng hay sai. Chỉ số mới làm kết quả xấu hơn và trung thực hơn.
+- 2 trong 6 nháp bị tính sai thật ra đúng, chỉ khác cách viết so với nhãn. Giữ nguyên nhãn và số.
+- Không sửa prompt, luật, tìm kiếm hay nhãn sau khi thấy kết quả. Hướng sửa nằm trong `results/error_analysis.md`.

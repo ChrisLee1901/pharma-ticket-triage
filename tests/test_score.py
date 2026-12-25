@@ -46,6 +46,7 @@ class ScoreTest(unittest.TestCase):
         self.assertEqual(self.kn("recall_at_3"), (4, 5))
         self.assertEqual(self.kn("facts_correct"), (1, 2))
         self.assertEqual(self.kn("auto_precision"), (2, 3))
+        self.assertEqual(self.kn("auto_and_correct"), (1, 3))
 
     def test_macro_f1(self):
         # order: P 2/3 R 2/2 -> 0.8; shipping: P 1/2 R 1/2 -> 0.5; other: 0

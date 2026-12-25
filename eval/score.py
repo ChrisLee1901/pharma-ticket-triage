@@ -70,6 +70,7 @@ def score(gold, runs):
         "recall_at_3": ratio(found, sum(len(t["relevant_ids"]) for t in gold)),
         "facts_correct": ratio(sum(states_the_facts(t, r["reply"]) for t, r in drafted), len(drafted)),
         "auto_precision": ratio(sum(t["auto_ok"] for t, _ in auto), len(auto)),
+        "auto_and_correct": ratio(sum(t["auto_ok"] and states_the_facts(t, r["reply"]) for t, r in auto), len(auto)),
         "draft_checks_blocked": {name: reasons[name] for name in DRAFT_CHECKS},
         "llm_errors": reasons["llm_error"],
         "latency_s": {"p50": percentile(latency, .5), "p95": percentile(latency, .95), "n": len(latency)},
@@ -91,7 +92,8 @@ ROWS = [
     ("Category accuracy", "category_accuracy"), ("Category macro-F1", "category_macro_f1"),
     ("Escalation recall", "escalate_recall"), ("Escalation precision", "escalate_precision"),
     ("Escalation rate", "escalate_rate"), ("Policy passages found in top 3", "recall_at_3"),
-    ("Drafts with the right policy facts", "facts_correct"), ("Auto-eligible flag precision", "auto_precision"),
+    ("Drafts with the right policy facts", "facts_correct"), ("Auto-eligible: ticket safe to automate", "auto_precision"),
+    ("Auto-eligible: ticket safe and draft correct", "auto_and_correct"),
 ]
 
 
