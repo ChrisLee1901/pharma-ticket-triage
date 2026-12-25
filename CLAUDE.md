@@ -36,7 +36,7 @@ Workflow n8n phân loại ticket CSKH của sàn dược B2B, gợi ý trả l�
 
 ```bash
 uv run scripts/bootstrap.py              # dựng tất cả, chạy lại được
-node --test n8n/tests/                   # test luật
+node --test "n8n/tests/*.test.js"         # test luật
 uv run python -m unittest discover tests # test script
 uv run eval/run_eval.py --split dev --prompt v1 --tag dev-v1
 uv run eval/score.py

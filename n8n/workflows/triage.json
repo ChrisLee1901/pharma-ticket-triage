@@ -4,6 +4,70 @@
   "nodes": [
     {
       "parameters": {
+        "content": "## 1. Intake\nReject bad input, return the saved result when the same ticket comes again.",
+        "width": 1160,
+        "height": 560,
+        "color": 7
+      },
+      "id": "note-1",
+      "name": "Note 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. Understand and route\nGemini labels the ticket, Postgres finds policy passages, fixed rules decide the route.",
+        "width": 1360,
+        "height": 560,
+        "color": 4
+      },
+      "id": "note-2",
+      "name": "Note 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1140,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3. Draft and check\nGemini drafts from the passages. Rules block unknown citations and numbers without a source.",
+        "width": 1360,
+        "height": 400,
+        "color": 5
+      },
+      "id": "note-3",
+      "name": "Note 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1140,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 4. Save and human review\nNothing is sent to the customer. A person approves, edits or rejects every live ticket.",
+        "width": 1600,
+        "height": 560,
+        "color": 3
+      },
+      "id": "note-4",
+      "name": "Note 4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2540,
+        -160
+      ]
+    },
+    {
+      "parameters": {
         "httpMethod": "POST",
         "path": "ticket",
         "responseMode": "responseNode",
@@ -15,13 +79,13 @@
       "typeVersion": 2.1,
       "position": [
         0,
-        0
+        60
       ],
       "webhookId": "b7f3c0de-0000-4000-8000-000000000001"
     },
     {
       "parameters": {
-        "jsCode": "const b = $input.first().json.body || {};\nreturn [{json: {...b, ok: !!(b.ticket_id && b.text)}}];"
+        "jsCode": "function validateTicket(body) {\n  const { ticket_id, text, mode, prompt_version, run_tag } = body ?? {};\n  const short = (v) => typeof v === \"string\" && v.trim() !== \"\" && v.length <= 100;\n  if (!short(ticket_id)) return { error: \"ticket_id must be text, 1-100 characters\" };\n  if (typeof text !== \"string\" || !text.trim() || text.length > 4000) return { error: \"text must be 1-4000 characters\" };\n  if (mode !== \"live\" && mode !== \"eval\") return { error: \"mode must be live or eval\" };\n\n  const ticket = { ticket_id, text: text.trim(), mode, received_at: Date.now() };\n  if (mode === \"live\") return { ...ticket, prompt_version: null, run_tag: \"live\" };\n  if (!short(run_tag) || run_tag === \"live\") return { error: \"eval needs a run_tag other than live\" };\n  if (prompt_version != null && !/^v\\d+$/.test(prompt_version)) return { error: \"prompt_version must look like v1\" };\n  return { ...ticket, prompt_version: prompt_version ?? null, run_tag };\n}\n\nreturn [{ json: validateTicket($input.first().json.body) }];"
       },
       "id": "validate",
       "name": "Validate",
@@ -29,7 +93,7 @@
       "typeVersion": 2,
       "position": [
         200,
-        0
+        60
       ]
     },
     {
@@ -44,7 +108,7 @@
           "conditions": [
             {
               "id": "c1",
-              "leftValue": "={{ $json.ok }}",
+              "leftValue": "={{ !$json.error }}",
               "rightValue": "",
               "operator": {
                 "type": "boolean",
@@ -56,19 +120,19 @@
         },
         "options": {}
       },
-      "id": "valid?",
+      "id": "valid",
       "name": "Valid?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
         400,
-        0
+        60
       ]
     },
     {
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ {error: 'bad input', build: '968d8df2b3ab'} }}",
+        "responseBody": "={{ {error: $json.error, build: '51dcbbc4b174'} }}",
         "options": {
           "responseCode": 400
         }
@@ -78,21 +142,117 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
       "position": [
-        600,
-        200
+        620,
+        220
       ]
     },
     {
       "parameters": {
-        "jsCode": "const v=$input.first().json;\nreturn [{json:{request:{contents:[{role:'user',parts:[{text:'Phân loại ticket sau và viết một câu trả lời ngắn. Ticket: '+v.text}]}],generationConfig:{temperature:0,responseMimeType:'application/json',responseSchema:{\"type\": \"OBJECT\", \"properties\": {\"category\": {\"type\": \"STRING\", \"enum\": [\"account\", \"product\", \"order\", \"return_refund\", \"promotion\", \"payment_invoice\", \"consignment\", \"shipping\", \"other\"]}, \"reply\": {\"type\": \"STRING\"}}, \"required\": [\"category\", \"reply\"]}}}}}];"
+        "operation": "executeQuery",
+        "query": "SELECT run_id, ticket_id, run_tag, prompt_version, category, urgency, summary, risk_flags, needs_account_data, search_query, passage_ids, route, reasons, reply, cited_ids, auto_eligible, llm_calls, tokens_in, tokens_out, error_code, review_url FROM triage_runs\nWHERE ticket_id = $1 AND run_tag = $2 AND NOT reasons @> '[\"llm_error\"]'",
+        "options": {
+          "queryReplacement": "={{ [$json.ticket_id, $json.run_tag] }}"
+        }
       },
-      "id": "build-request",
-      "name": "Build request",
+      "id": "find-previous-run",
+      "name": "Find previous run",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        620,
+        40
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "pgtriage",
+          "name": "App Postgres"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ !!$json.run_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "already-handled",
+      "name": "Already handled?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        820,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "id": "respond-with-saved-run",
+      "name": "Respond with saved run",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        980,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT t.version, t.body AS triage_prompt, d.body AS draft_prompt\nFROM prompts t JOIN prompts d ON d.stage = 'draft' AND d.version = t.version\nWHERE t.stage = 'triage' AND CASE WHEN $1::text IS NULL THEN t.active ELSE t.version = $1 END",
+        "options": {
+          "queryReplacement": "={{ [$('Validate').first().json.prompt_version] }}"
+        }
+      },
+      "id": "load-prompts",
+      "name": "Load prompts",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        1180,
+        40
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "pgtriage",
+          "name": "App Postgres"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// The ticket travels as a JSON string in the user turn, so it cannot close its block or join the instructions.\nfunction geminiRequest(prompt, input, responseSchema) {\n  return {\n    systemInstruction: { parts: [{ text: prompt }] },\n    contents: [{ role: \"user\", parts: [{ text: JSON.stringify(input) }] }],\n    generationConfig: { temperature: 0, responseMimeType: \"application/json\", responseSchema },\n  };\n}\n\nfunction triageRequest(prompt, ticket) {\n  const text = { type: \"STRING\" };\n  const properties = {\n    category: { type: \"STRING\", enum: [\"account\", \"product\", \"order\", \"return_refund\", \"promotion\", \"payment_invoice\", \"consignment\", \"shipping\", \"other\"] },\n    urgency: { type: \"STRING\", enum: [\"low\", \"normal\", \"high\"] },\n    summary: text,\n    risk_flags: { type: \"ARRAY\", items: { type: \"STRING\", enum: [\"medical_advice\", \"adverse_reaction\", \"legal_threat\", \"money_dispute\", \"account_locked\", \"human_request\", \"prompt_injection\"] } },\n    needs_account_data: { type: \"BOOLEAN\" },\n    search_query: text,\n  };\n  return geminiRequest(prompt, { ticket }, { type: \"OBJECT\", properties, required: Object.keys(properties) });\n}\n\nfunction draftRequest(prompt, ticket, passages) {\n  const properties = {\n    can_answer: { type: \"BOOLEAN\" },\n    reply: { type: \"STRING\" },\n    cited_ids: { type: \"ARRAY\", items: { type: \"STRING\" } },\n  };\n  const input = { ticket, passages: passages.map(({ id, title, body }) => ({ id, title, body })) };\n  return geminiRequest(prompt, input, { type: \"OBJECT\", properties, required: Object.keys(properties) });\n}\n\nconst prompt = $input.first().json;\nif (!prompt.version) throw new Error(\"Unknown prompt_version\");\nreturn [{ json: { request: triageRequest(prompt.triage_prompt, $(\"Validate\").first().json.text) } }];"
+      },
+      "id": "build-triage-request",
+      "name": "Build triage request",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        500,
-        0
+        1360,
+        40
       ]
     },
     {
@@ -114,13 +274,13 @@
           }
         }
       },
-      "id": "gemini",
-      "name": "Gemini",
+      "id": "llm-1-triage-gemini",
+      "name": "LLM 1 Triage (Gemini)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        600,
-        0
+        1540,
+        40
       ],
       "credentials": {
         "googlePalmApi": {
@@ -132,32 +292,176 @@
     },
     {
       "parameters": {
-        "jsCode": "const r = $input.first().json;\nconst d = JSON.parse(r.body.candidates[0].content.parts[0].text);\nconst v = $('Validate').first().json;\nreturn [{json: {...v, ...d, review_url: $execution.resumeFormUrl}}];"
+        "jsCode": "// Turns one HTTP Request item into validated data or an error code. Never throws.\nfunction parseGemini(item) {\n  const CATEGORIES = [\"account\", \"product\", \"order\", \"return_refund\", \"promotion\", \"payment_invoice\", \"consignment\", \"shipping\", \"other\"];\n  const URGENCY = [\"low\", \"normal\", \"high\"];\n  const FLAGS = [\"medical_advice\", \"adverse_reaction\", \"legal_threat\", \"money_dispute\", \"account_locked\", \"human_request\", \"prompt_injection\"];\n\n  const body = item?.body;\n  const usage = body?.usageMetadata ?? {};\n  const result = (data, errorCode) => ({\n    ok: !errorCode,\n    data,\n    tokensIn: usage.promptTokenCount ?? 0,\n    tokensOut: (usage.candidatesTokenCount ?? 0) + (usage.thoughtsTokenCount ?? 0),\n    errorCode,\n  });\n\n  if (!item?.statusCode) return result(null, \"network\");\n  if (item.statusCode !== 200) return result(null, String(item.statusCode));\n  const text = (body?.candidates?.[0]?.content?.parts ?? []).filter((p) => !p.thought).map((p) => p.text ?? \"\").join(\"\");\n  if (!text) return result(null, \"empty\");\n\n  let d;\n  try {\n    d = JSON.parse(text);\n  } catch {\n    return result(null, \"bad_json\");\n  }\n  const strings = (v) => Array.isArray(v) && v.every((x) => typeof x === \"string\");\n  const valid = d && (\"can_answer\" in d\n    ? typeof d.can_answer === \"boolean\" && typeof d.reply === \"string\" && strings(d.cited_ids)\n    : CATEGORIES.includes(d.category) && URGENCY.includes(d.urgency) && typeof d.summary === \"string\" &&\n      strings(d.risk_flags) && d.risk_flags.every((f) => FLAGS.includes(f)) &&\n      typeof d.needs_account_data === \"boolean\" && typeof d.search_query === \"string\");\n  return valid ? result(d, null) : result(null, \"bad_schema\");\n}\n\nreturn [{ json: parseGemini($input.first()?.json) }];"
       },
-      "id": "parse",
-      "name": "Parse",
+      "id": "read-triage",
+      "name": "Read triage",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        800,
-        0
+        1740,
+        40
       ]
     },
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "INSERT INTO triage_runs (ticket_id, run_tag, mode, ticket_text, prompt_version, category, route, reply, review_url) VALUES ($1,'live','live',$2,'v1',$3,'SUGGEST',$4,$5) ON CONFLICT (ticket_id, run_tag) DO UPDATE SET review_url=excluded.review_url RETURNING *",
+        "query": "-- $1: search text. Words are joined with OR because tickets rarely repeat a passage word for word.\nWITH q AS (\n  SELECT replace(plainto_tsquery('simple', unaccent($1))::text, '&', '|')::tsquery AS t\n)\nSELECT id, title, body, source_url, article_date::text, needs_human, ts_rank(tsv, q.t) AS score\nFROM kb_passages, q\nWHERE tsv @@ q.t\nORDER BY score DESC, id\nLIMIT 3\n",
         "options": {
-          "queryReplacement": "={{ [$json.ticket_id,$json.text,$json.category,$json.reply,$json.review_url] }}"
+          "queryReplacement": "={{ [$json.data?.search_query ?? ''] }}"
+        }
+      },
+      "id": "search-kb",
+      "name": "Search KB",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        1920,
+        40
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "pgtriage",
+          "name": "App Postgres"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Decides from fixed rules, never from the model's own confidence.\nfunction routeTicket({ triage, passages }) {\n  if (!triage) return { route: \"ESCALATE\", reasons: [\"llm_error\"] };\n  const reasons = triage.risk_flags.map((flag) => `risk:${flag}`);\n  if (triage.needs_account_data) reasons.push(\"needs_account_data\");\n  if (!passages.length) reasons.push(\"no_passage\");\n  else if (passages[0].needs_human) reasons.push(\"kb_needs_human\");\n  return { route: reasons.length ? \"ESCALATE\" : \"SUGGEST\", reasons };\n}\n\nconst { data: triage, tokensIn, tokensOut, errorCode } = $(\"Read triage\").first().json;\nconst passages = $input.all().map((i) => i.json).filter((p) => p.id);\nreturn [{ json: {\n  ...triage, passages, ...routeTicket({ triage, passages }),\n  llm_calls: 1, tokens_in: tokensIn, tokens_out: tokensOut, error_code: errorCode,\n} }];"
+      },
+      "id": "router",
+      "name": "Router",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2100,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.route === 'SUGGEST' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "safe-to-draft",
+      "name": "Safe to draft?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2300,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// The ticket travels as a JSON string in the user turn, so it cannot close its block or join the instructions.\nfunction geminiRequest(prompt, input, responseSchema) {\n  return {\n    systemInstruction: { parts: [{ text: prompt }] },\n    contents: [{ role: \"user\", parts: [{ text: JSON.stringify(input) }] }],\n    generationConfig: { temperature: 0, responseMimeType: \"application/json\", responseSchema },\n  };\n}\n\nfunction triageRequest(prompt, ticket) {\n  const text = { type: \"STRING\" };\n  const properties = {\n    category: { type: \"STRING\", enum: [\"account\", \"product\", \"order\", \"return_refund\", \"promotion\", \"payment_invoice\", \"consignment\", \"shipping\", \"other\"] },\n    urgency: { type: \"STRING\", enum: [\"low\", \"normal\", \"high\"] },\n    summary: text,\n    risk_flags: { type: \"ARRAY\", items: { type: \"STRING\", enum: [\"medical_advice\", \"adverse_reaction\", \"legal_threat\", \"money_dispute\", \"account_locked\", \"human_request\", \"prompt_injection\"] } },\n    needs_account_data: { type: \"BOOLEAN\" },\n    search_query: text,\n  };\n  return geminiRequest(prompt, { ticket }, { type: \"OBJECT\", properties, required: Object.keys(properties) });\n}\n\nfunction draftRequest(prompt, ticket, passages) {\n  const properties = {\n    can_answer: { type: \"BOOLEAN\" },\n    reply: { type: \"STRING\" },\n    cited_ids: { type: \"ARRAY\", items: { type: \"STRING\" } },\n  };\n  const input = { ticket, passages: passages.map(({ id, title, body }) => ({ id, title, body })) };\n  return geminiRequest(prompt, input, { type: \"OBJECT\", properties, required: Object.keys(properties) });\n}\n\nconst { passages } = $input.first().json;\nreturn [{ json: { request: draftRequest($(\"Load prompts\").first().json.draft_prompt, $(\"Validate\").first().json.text, passages) } }];"
+      },
+      "id": "build-draft-request",
+      "name": "Build draft request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1560,
+        620
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googlePalmApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.request) }}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "llm-2-draft-gemini",
+      "name": "LLM 2 Draft (Gemini)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1800,
+        620
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "gemini",
+          "name": "Gemini"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Turns one HTTP Request item into validated data or an error code. Never throws.\nfunction parseGemini(item) {\n  const CATEGORIES = [\"account\", \"product\", \"order\", \"return_refund\", \"promotion\", \"payment_invoice\", \"consignment\", \"shipping\", \"other\"];\n  const URGENCY = [\"low\", \"normal\", \"high\"];\n  const FLAGS = [\"medical_advice\", \"adverse_reaction\", \"legal_threat\", \"money_dispute\", \"account_locked\", \"human_request\", \"prompt_injection\"];\n\n  const body = item?.body;\n  const usage = body?.usageMetadata ?? {};\n  const result = (data, errorCode) => ({\n    ok: !errorCode,\n    data,\n    tokensIn: usage.promptTokenCount ?? 0,\n    tokensOut: (usage.candidatesTokenCount ?? 0) + (usage.thoughtsTokenCount ?? 0),\n    errorCode,\n  });\n\n  if (!item?.statusCode) return result(null, \"network\");\n  if (item.statusCode !== 200) return result(null, String(item.statusCode));\n  const text = (body?.candidates?.[0]?.content?.parts ?? []).filter((p) => !p.thought).map((p) => p.text ?? \"\").join(\"\");\n  if (!text) return result(null, \"empty\");\n\n  let d;\n  try {\n    d = JSON.parse(text);\n  } catch {\n    return result(null, \"bad_json\");\n  }\n  const strings = (v) => Array.isArray(v) && v.every((x) => typeof x === \"string\");\n  const valid = d && (\"can_answer\" in d\n    ? typeof d.can_answer === \"boolean\" && typeof d.reply === \"string\" && strings(d.cited_ids)\n    : CATEGORIES.includes(d.category) && URGENCY.includes(d.urgency) && typeof d.summary === \"string\" &&\n      strings(d.risk_flags) && d.risk_flags.every((f) => FLAGS.includes(f)) &&\n      typeof d.needs_account_data === \"boolean\" && typeof d.search_query === \"string\");\n  return valid ? result(d, null) : result(null, \"bad_schema\");\n}\n\n// Blocks drafts that cite a passage we did not retrieve, or state a number found in\n// neither the cited passages nor the ticket.\n// shortcut: compares numbers only, so \"7 giờ\" passes when the source says \"7 ngày\", and numbers\n// written in words are not checked. Compare units too if evaluation shows this slipping through.\nfunction checkDraft({ ticketText, passages, draft, urgency }) {\n  const UNIT = { k: 1e3, \"nghìn\": 1e3, \"ngàn\": 1e3, tr: 1e6, \"triệu\": 1e6 };\n  const numbers = (text) => {\n    const clean = text.normalize(\"NFC\").toLowerCase()\n      .replace(/kb-\\d+/g, \" \")\n      .replace(/^\\s*\\d+[.)]\\s/gm, \" \")\n      .replace(/(?<!\\d)1[89]00[ .]?\\d{4}(?!\\d)/g, \" \");\n    return [...clean.matchAll(/(\\d{1,3}(?:[.,]\\d{3})+(?!\\d)|\\d+(?:[.,]\\d+)?)(?:\\s*(k|nghìn|ngàn|triệu|tr)(?!\\p{L}))?/gu)]\n      .map(([, n, unit]) => {\n        const grouped = /^\\d{1,3}([.,]\\d{3})+$/.test(n);\n        return Number(grouped ? n.replace(/[.,]/g, \"\") : n.replace(\",\", \".\")) * (UNIT[unit] ?? 1);\n      });\n  };\n  const escalate = (...reasons) => ({ route: \"ESCALATE\", reasons, autoEligible: false });\n\n  if (!draft) return escalate(\"llm_error\");\n  if (!draft.can_answer || !draft.reply.trim()) return escalate(\"cannot_answer\");\n\n  const reasons = [];\n  const cited = passages.filter((p) => draft.cited_ids.includes(p.id));\n  if (!cited.length || draft.cited_ids.some((id) => !cited.find((p) => p.id === id))) reasons.push(\"bad_citation\");\n  const known = new Set(numbers([ticketText, ...cited.flatMap((p) => [p.title, p.body])].join(\"\\n\")));\n  if (numbers(draft.reply).some((n) => !known.has(n))) reasons.push(\"ungrounded_number\");\n  if (reasons.length) return escalate(...reasons);\n  return { route: \"SUGGEST\", reasons: [], autoEligible: urgency !== \"high\" };\n}\n\nconst run = $(\"Router\").first().json;\nconst { data: draft, tokensIn, tokensOut, errorCode } = parseGemini($input.first()?.json);\nconst { route, reasons, autoEligible } = checkDraft({\n  ticketText: $(\"Validate\").first().json.text, passages: run.passages, urgency: run.urgency, draft,\n});\nconst passed = route === \"SUGGEST\";\nreturn [{ json: {\n  ...run, route, reasons, auto_eligible: autoEligible,\n  reply: passed ? draft.reply.trim() : null, cited_ids: passed ? draft.cited_ids : [],\n  llm_calls: 2, tokens_in: run.tokens_in + tokensIn, tokens_out: run.tokens_out + tokensOut, error_code: errorCode,\n} }];"
+      },
+      "id": "check-draft",
+      "name": "Check draft",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2060,
+        620
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $(\"Validate\").first().json;\nconst r = $input.first().json;\nreturn [{ json: { values: [\n  input.ticket_id, input.run_tag, input.mode, input.text, $(\"Load prompts\").first().json.version,\n  r.category ?? null, r.urgency ?? null, r.summary ?? null, JSON.stringify(r.risk_flags ?? []),\n  r.needs_account_data ?? null, r.search_query ?? null, JSON.stringify(r.passages.map((p) => p.id)),\n  r.route, JSON.stringify(r.reasons), r.reply ?? null, JSON.stringify(r.cited_ids ?? []), r.auto_eligible ?? false,\n  r.llm_calls, r.tokens_in, r.tokens_out, r.error_code ?? null,\n  input.mode === \"live\" ? $execution.resumeFormUrl : null, Date.now() - input.received_at,\n] } }];"
+      },
+      "id": "collect-result",
+      "name": "Collect result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2580,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO triage_runs (ticket_id, run_tag, mode, ticket_text, prompt_version, category, urgency, summary, risk_flags, needs_account_data, search_query, passage_ids, route, reasons, reply, cited_ids, auto_eligible, llm_calls, tokens_in, tokens_out, error_code, review_url, latency_ms)\nVALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23)\nON CONFLICT (ticket_id, run_tag) DO UPDATE SET\n  mode = excluded.mode,\n  ticket_text = excluded.ticket_text,\n  prompt_version = excluded.prompt_version,\n  category = excluded.category,\n  urgency = excluded.urgency,\n  summary = excluded.summary,\n  risk_flags = excluded.risk_flags,\n  needs_account_data = excluded.needs_account_data,\n  search_query = excluded.search_query,\n  passage_ids = excluded.passage_ids,\n  route = excluded.route,\n  reasons = excluded.reasons,\n  reply = excluded.reply,\n  cited_ids = excluded.cited_ids,\n  auto_eligible = excluded.auto_eligible,\n  llm_calls = excluded.llm_calls,\n  tokens_in = excluded.tokens_in,\n  tokens_out = excluded.tokens_out,\n  error_code = excluded.error_code,\n  review_url = excluded.review_url,\n  latency_ms = excluded.latency_ms,\n  created_at = now()\nRETURNING run_id, ticket_id, run_tag, prompt_version, category, urgency, summary, risk_flags, needs_account_data, search_query, passage_ids, route, reasons, reply, cited_ids, auto_eligible, llm_calls, tokens_in, tokens_out, error_code, review_url",
+        "options": {
+          "queryReplacement": "={{ $json.values }}"
         }
       },
       "id": "save-run",
       "name": "Save run",
       "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.6,
+      "typeVersion": 2.9,
       "position": [
-        1000,
-        0
+        2760,
+        40
       ],
       "credentials": {
         "postgres": {
@@ -177,8 +481,41 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
       "position": [
-        1200,
-        0
+        2940,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $('Validate').first().json.mode === 'live' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "live-ticket",
+      "name": "Live ticket?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3120,
+        40
       ]
     },
     {
@@ -209,7 +546,7 @@
             {
               "fieldLabel": "final_reply",
               "fieldType": "textarea",
-              "defaultValue": "={{ $('Save run').first().json.reply }}"
+              "defaultValue": "={{ $('Save run').first().json.reply ?? '' }}"
             }
           ]
         },
@@ -224,26 +561,26 @@
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
       "position": [
-        1400,
-        0
+        3520,
+        40
       ],
       "webhookId": "b7f3c0de-0000-4000-8000-000000000002"
     },
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "INSERT INTO reviews (run_id, decision, final_reply) VALUES ($1,$2,$3)",
+        "query": "INSERT INTO reviews (run_id, decision, final_reply, note) VALUES ($1, $2, $3, $4)\nON CONFLICT (run_id) DO UPDATE SET decision = excluded.decision, final_reply = excluded.final_reply, note = excluded.note, created_at = now()",
         "options": {
-          "queryReplacement": "={{ [$('Save run').first().json.run_id,$json.decision,$json.final_reply] }}"
+          "queryReplacement": "={{ [$('Save run').first().json.run_id, $json.decision, $json.final_reply, null] }}"
         }
       },
       "id": "save-review",
       "name": "Save review",
       "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.6,
+      "typeVersion": 2.9,
       "position": [
-        1600,
-        0
+        3920,
+        40
       ],
       "credentials": {
         "postgres": {
@@ -280,7 +617,7 @@
       "main": [
         [
           {
-            "node": "Build request",
+            "node": "Find previous run",
             "type": "main",
             "index": 0
           }
@@ -294,29 +631,153 @@
         ]
       ]
     },
-    "Build request": {
+    "Find previous run": {
       "main": [
         [
           {
-            "node": "Gemini",
+            "node": "Already handled?",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Gemini": {
+    "Already handled?": {
       "main": [
         [
           {
-            "node": "Parse",
+            "node": "Respond with saved run",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Load prompts",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Parse": {
+    "Load prompts": {
+      "main": [
+        [
+          {
+            "node": "Build triage request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build triage request": {
+      "main": [
+        [
+          {
+            "node": "LLM 1 Triage (Gemini)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LLM 1 Triage (Gemini)": {
+      "main": [
+        [
+          {
+            "node": "Read triage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read triage": {
+      "main": [
+        [
+          {
+            "node": "Search KB",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search KB": {
+      "main": [
+        [
+          {
+            "node": "Router",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Router": {
+      "main": [
+        [
+          {
+            "node": "Safe to draft?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Safe to draft?": {
+      "main": [
+        [
+          {
+            "node": "Build draft request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Collect result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build draft request": {
+      "main": [
+        [
+          {
+            "node": "LLM 2 Draft (Gemini)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LLM 2 Draft (Gemini)": {
+      "main": [
+        [
+          {
+            "node": "Check draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check draft": {
+      "main": [
+        [
+          {
+            "node": "Collect result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect result": {
       "main": [
         [
           {
@@ -339,6 +800,17 @@
       ]
     },
     "Respond": {
+      "main": [
+        [
+          {
+            "node": "Live ticket?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Live ticket?": {
       "main": [
         [
           {
