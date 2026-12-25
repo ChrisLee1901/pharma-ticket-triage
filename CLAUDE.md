@@ -19,7 +19,7 @@ Workflow n8n phân loại ticket CSKH của sàn dược B2B, gợi ý trả l�
 5. **Không gửi gì cho khách tự động.** `auto_eligible` chỉ là cờ để đo.
 6. **Lỗi thì chuyển người.** LLM lỗi, JSON hỏng, thiếu nguồn hay trạng thái lạ đều ra `ESCALATE`.
 7. Chỉ gửi dữ liệu tổng hợp lên Gemini: gói miễn phí dùng dữ liệu để cải thiện sản phẩm Google.
-8. Chính sách viết lại bằng lời mình, kèm link và ngày. Không logo, không số tài khoản ngân hàng, luôn có dòng "không chính thức, không liên kết với Buymed".
+8. Chính sách là hư cấu, của công ty hư cấu "Sàn Dược Mẫu". Không chép hay phỏng tác nội dung thuocsi.vn (điều khoản cấm). Không logo, không số tài khoản ngân hàng, luôn có dòng "không chính thức, không liên kết với Buymed".
 9. Không commit `.env`, credential đã giải mã, email hay số điện thoại cá nhân.
 
 ## Quy ước
