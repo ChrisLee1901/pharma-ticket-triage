@@ -23,7 +23,7 @@ Chọn theo **việc khách cần được giải quyết**, không theo từ xu
 Ranh giới hay gặp:
 
 - **Đơn trễ:** chưa rời kho (chờ xác nhận, đang đóng gói) là `order`; đang giao, hoặc khách chỉ nói "hàng chưa tới", là `shipping`.
-- **Khách của nhà thuốc có phản ứng sau khi dùng:** xin trả hàng hoặc nói thuốc hỏng thì `return_refund`; chỉ báo hoặc hỏi về thuốc thì `product`.
+- **Khách của nhà thuốc có phản ứng sau khi dùng:** xin trả hàng hoặc nói thuốc hỏng thì `return_refund`; chỉ báo hoặc hỏi về thuốc thì `product`. Ticket vừa hỏi về thuốc vừa xin trả chính hàng đó thì vẫn là `return_refund`, dù việc trả nêu sau; ranh giới này áp dụng trước thứ tự ưu tiên của ticket hai vấn đề.
 - **Mã bị gỡ khi sửa đơn:** hỏi cách sửa đơn là `order`; hỏi vì sao mã mất là `promotion`.
 
 ### Ticket có hai vấn đề

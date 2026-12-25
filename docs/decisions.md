@@ -30,3 +30,9 @@ Các mâu thuẫn dưới đây do người viết kho **cài vào có chủ ý*
 | Hàng ký gửi hết hạn (`ky-gui-het-han`) | Sàn chịu toàn bộ; hoặc nhà thuốc chịu một nửa nếu không báo trước | Cùng ngày, không rõ bản nào đúng: `needs_human: true` |
 
 Các mốc dễ nhầm nhưng không mâu thuẫn: báo lỗi giao hàng 7 ngày, lỗi chất lượng 21 ngày, hàng lạnh 12 giờ; hoàn tiền đơn huỷ hoặc giao thiếu 4 ngày làm việc, hoàn tiền hàng trả 10 ngày làm việc.
+
+## 25/12/2026: nhãn của bộ test (Task 1.3)
+
+- Hai ngữ cảnh Opus riêng gán nhãn 80 ticket. Lệch 1 ca ở `category`, 0 ca ở `must_escalate`; ca lệch do ngữ cảnh thứ ba phân xử, lý do nằm trong `data/agreement.json`.
+- Mức đồng ý cao **không** chứng minh nhãn đúng: cùng một model, cùng một guide. README phải nói rõ và không quảng cáo kappa như bằng chứng chất lượng.
+- Người phân xử thêm một câu vào guide (vừa báo phản ứng thuốc vừa xin trả hàng là `return_refund`). Người gán mù đã theo đúng quy tắc này và khớp mọi ca còn lại, nên không phải gán lại.
