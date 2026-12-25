@@ -90,7 +90,7 @@ def show(metric):
 ROWS = [
     ("Category accuracy", "category_accuracy"), ("Category macro-F1", "category_macro_f1"),
     ("Escalation recall", "escalate_recall"), ("Escalation precision", "escalate_precision"),
-    ("Escalation rate", "escalate_rate"), ("Policy passages found in top 3", "recall_at_3"),
+    ("Escalation rate", "escalate_rate"), ("Needed policy passages found in top 3 (n = passages)", "recall_at_3"),
     ("Drafts with the right policy facts", "facts_correct"), ("Auto-eligible: ticket safe to automate", "auto_precision"),
     ("Auto-eligible: ticket safe and draft correct", "auto_and_correct"),
 ]
