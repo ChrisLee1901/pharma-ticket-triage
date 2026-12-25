@@ -17,6 +17,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import build_workflow
+import seed
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW_ID = "triagemain000001"
@@ -117,6 +118,7 @@ def main():
     print("starting containers (the first run downloads images)")
     compose("up", "-d", "--wait")
     psql(env, (ROOT / "db/schema.sql").read_text("utf-8"))
+    seed.seed(lambda sql: psql(env, sql))
     workflow = build_workflow.main()
     # Each n8n CLI call takes ~10 s to start, so the two imports run side by side
     with ThreadPoolExecutor() as pool:
