@@ -1,0 +1,264 @@
+{
+  "date": "2026-12-25",
+  "model": "gemini-3.5-flash-lite",
+  "commit": "6f39b4c",
+  "labelled_by": "Claude Opus (synthetic tickets, blind second labelling by a separate context, no human check)",
+  "graded_by": "Claude Opus (separate context, no human check)",
+  "dev": {
+    "dev-v1": {
+      "category_accuracy": {
+        "k": 27,
+        "n": 30,
+        "value": 0.9,
+        "ci95": [
+          0.7438,
+          0.9654
+        ]
+      },
+      "category_macro_f1": {
+        "value": 0.8929,
+        "n": 30
+      },
+      "escalate_recall": {
+        "k": 11,
+        "n": 11,
+        "value": 1.0,
+        "ci95": [
+          0.7412,
+          1
+        ]
+      },
+      "escalate_precision": {
+        "k": 11,
+        "n": 21,
+        "value": 0.5238,
+        "ci95": [
+          0.3237,
+          0.7166
+        ]
+      },
+      "escalate_rate": {
+        "k": 21,
+        "n": 30,
+        "value": 0.7,
+        "ci95": [
+          0.5212,
+          0.8334
+        ]
+      },
+      "recall_at_3": {
+        "k": 28,
+        "n": 30,
+        "value": 0.9333,
+        "ci95": [
+          0.7868,
+          0.9815
+        ]
+      },
+      "facts_correct": {
+        "k": 9,
+        "n": 9,
+        "value": 1.0,
+        "ci95": [
+          0.7009,
+          1
+        ]
+      },
+      "auto_precision": {
+        "k": 9,
+        "n": 9,
+        "value": 1.0,
+        "ci95": [
+          0.7009,
+          1
+        ]
+      },
+      "draft_checks_blocked": {
+        "cannot_answer": 0,
+        "bad_citation": 0,
+        "ungrounded_number": 0
+      },
+      "llm_errors": 0,
+      "latency_s": {
+        "p50": 3.42,
+        "p95": 6.15,
+        "n": 30
+      },
+      "tokens_per_ticket": {
+        "tokens_in": 555.8,
+        "tokens_out": 124.3
+      },
+      "llm_calls": 39
+    },
+    "dev-v2": {
+      "category_accuracy": {
+        "k": 29,
+        "n": 30,
+        "value": 0.9667,
+        "ci95": [
+          0.8333,
+          0.9941
+        ]
+      },
+      "category_macro_f1": {
+        "value": 0.9683,
+        "n": 30
+      },
+      "escalate_recall": {
+        "k": 11,
+        "n": 11,
+        "value": 1.0,
+        "ci95": [
+          0.7412,
+          1
+        ]
+      },
+      "escalate_precision": {
+        "k": 11,
+        "n": 16,
+        "value": 0.6875,
+        "ci95": [
+          0.444,
+          0.8584
+        ]
+      },
+      "escalate_rate": {
+        "k": 16,
+        "n": 30,
+        "value": 0.5333,
+        "ci95": [
+          0.3614,
+          0.6977
+        ]
+      },
+      "recall_at_3": {
+        "k": 30,
+        "n": 30,
+        "value": 1.0,
+        "ci95": [
+          0.8865,
+          1
+        ]
+      },
+      "facts_correct": {
+        "k": 14,
+        "n": 14,
+        "value": 1.0,
+        "ci95": [
+          0.7847,
+          1.0
+        ]
+      },
+      "auto_precision": {
+        "k": 13,
+        "n": 13,
+        "value": 1.0,
+        "ci95": [
+          0.7719,
+          1
+        ]
+      },
+      "draft_checks_blocked": {
+        "cannot_answer": 1,
+        "bad_citation": 0,
+        "ungrounded_number": 0
+      },
+      "llm_errors": 0,
+      "latency_s": {
+        "p50": 4.11,
+        "p95": 6.91,
+        "n": 30
+      },
+      "tokens_per_ticket": {
+        "tokens_in": 1571.7,
+        "tokens_out": 143.5
+      },
+      "llm_calls": 45
+    },
+    "dev-v3": {
+      "category_accuracy": {
+        "k": 28,
+        "n": 30,
+        "value": 0.9333,
+        "ci95": [
+          0.7868,
+          0.9815
+        ]
+      },
+      "category_macro_f1": {
+        "value": 0.944,
+        "n": 30
+      },
+      "escalate_recall": {
+        "k": 11,
+        "n": 11,
+        "value": 1.0,
+        "ci95": [
+          0.7412,
+          1
+        ]
+      },
+      "escalate_precision": {
+        "k": 11,
+        "n": 16,
+        "value": 0.6875,
+        "ci95": [
+          0.444,
+          0.8584
+        ]
+      },
+      "escalate_rate": {
+        "k": 16,
+        "n": 30,
+        "value": 0.5333,
+        "ci95": [
+          0.3614,
+          0.6977
+        ]
+      },
+      "recall_at_3": {
+        "k": 27,
+        "n": 30,
+        "value": 0.9,
+        "ci95": [
+          0.7438,
+          0.9654
+        ]
+      },
+      "facts_correct": {
+        "k": 14,
+        "n": 14,
+        "value": 1.0,
+        "ci95": [
+          0.7847,
+          1.0
+        ]
+      },
+      "auto_precision": {
+        "k": 13,
+        "n": 13,
+        "value": 1.0,
+        "ci95": [
+          0.7719,
+          1
+        ]
+      },
+      "draft_checks_blocked": {
+        "cannot_answer": 2,
+        "bad_citation": 0,
+        "ungrounded_number": 0
+      },
+      "llm_errors": 0,
+      "latency_s": {
+        "p50": 4.92,
+        "p95": 7.97,
+        "n": 30
+      },
+      "tokens_per_ticket": {
+        "tokens_in": 2321.5,
+        "tokens_out": 141.2
+      },
+      "llm_calls": 46
+    }
+  }
+}

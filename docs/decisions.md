@@ -44,3 +44,10 @@ Các mốc dễ nhầm nhưng không mâu thuẫn: báo lỗi giao hàng 7 ngày
 - **Mã build:** webhook trả mã băm của workflow trong lỗi 400. Bootstrap chờ đúng mã này, vì sau khi import bản cũ vẫn trả lời thêm vài giây.
 - **Hai lượt nối trong một số test:** Gemini miễn phí thỉnh thoảng trả 503. Workflow chuyển người đúng thiết kế, không tự gọi lại; script đo và test tích hợp thì chờ rồi gửi lại, và số lần này được ghi trong kết quả.
 - **Đo trước 15:00:** plan dặn đo sau 15:00 để có hạn mức mới. Lúc 12:30 mới dùng khoảng 25/500 lượt nên chạy dev luôn, cùng nhịp 12 lượt/phút. Hết hạn mức thì script dừng và chạy tiếp được.
+
+## 25/12/2026: chọn prompt trên dev (Task 4.2)
+
+**Trước khi chạy v4.** Ba bản đầu đều có recall chuyển người 11/11. Precision chuyển người: v1 11/21, v2 11/16, v3 11/16. Macro-F1: v1 0,893, v2 0,968, v3 0,944. Theo luật trong plan, v2 đứng đầu.
+
+- Cả 5 ca chuyển thừa của v2 có cùng nguyên nhân: model bật `needs_account_data` hoặc `money_dispute` khi khách chỉ hỏi quy định. Đó là lỗi rõ ràng, còn khoảng 340 lượt, nên thêm một bản v4 = v2 + một mục phân biệt hỏi quy định với nhờ tra cứu. Phần draft của v4 giống hệt v2.
+- Luật chọn trong plan (recall → macro-F1 → số phiên bản nhỏ) không nhìn tới chuyển thừa, đúng thứ v4 sửa. Bổ sung **trước khi thấy kết quả v4**: recall → precision chuyển người → macro-F1 → số phiên bản nhỏ. Luật mới không đổi thứ hạng giữa v1, v2, v3.
