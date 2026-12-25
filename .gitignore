@@ -6,3 +6,4 @@ graphify-out/
 .superpowers/
 .worktrees/
 *.private.md
+docs/interview-notes.md

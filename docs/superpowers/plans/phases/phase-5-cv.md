@@ -34,11 +34,11 @@ Xong phase: chạy lại mọi test, merge vào main, cập nhật dòng Trạng
 
 **Files:** Create `README.md`, `docs/images/*.png`; Test `tests/test_readme_numbers.py`
 
-- [ ] **Step 1:** Thứ tự: một câu mô tả → ảnh canvas → bảng kết quả → sơ đồ Mermaid → chạy thử → cách đo → Limitations → What I would do next. Tiếng Anh, có đoạn tóm tắt tiếng Việt.
-- [ ] **Step 2:** Dòng thứ hai: "Unofficial demo, not affiliated with Buymed. Policies are paraphrased from public help pages (dates per passage) and may be outdated."
-- [ ] **Step 3:** Ảnh: canvas n8n, form duyệt `SUGGEST`, form `ESCALATE`. Chụp bằng Playwright, mật khẩu đọc từ `.env`; ảnh không có email, key hay token trong thanh địa chỉ.
-- [ ] **Step 4:** Limitations phải nói: ticket tổng hợp do AI viết; nhãn và điểm nháp do Claude Opus, chưa có người kiểm; cỡ mẫu và khoảng tin cậy; một model, một lần đo; độ trễ trên máy cá nhân với API miễn phí.
-- [ ] **Step 5:** Test đối chiếu: mỗi số trong bảng README khớp `summary.json`. Commit.
+- [x] **Step 1:** Thứ tự: một câu mô tả → ảnh canvas → bảng kết quả → sơ đồ Mermaid → chạy thử → cách đo → Limitations → What I would do next. Tiếng Anh, có đoạn tóm tắt tiếng Việt.
+- [x] **Step 2:** Dòng thứ hai: "Unofficial demo, not affiliated with Buymed. Policies are paraphrased from public help pages (dates per passage) and may be outdated."
+- [x] **Step 3:** Ảnh: canvas n8n, form duyệt `SUGGEST`, form `ESCALATE`. Chụp bằng Playwright, mật khẩu đọc từ `.env`; ảnh không có email, key hay token trong thanh địa chỉ.
+- [x] **Step 4:** Limitations phải nói: ticket tổng hợp do AI viết; nhãn và điểm nháp do Claude Opus, chưa có người kiểm; cỡ mẫu và khoảng tin cậy; một model, một lần đo; độ trễ trên máy cá nhân với API miễn phí.
+- [x] **Step 5:** Test đối chiếu: mỗi số trong bảng README khớp `summary.json`. Commit.
 
 ### Task 5.2: Kiểm từ bản clone mới
 
