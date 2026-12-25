@@ -45,8 +45,8 @@ Xong phase: chạy lại mọi test, merge vào main, cập nhật dòng Trạng
 
 **Files:** Create `data/LABEL_GUIDE.md`, `data/dev.jsonl`, `data/test.jsonl`, `data/test_text.jsonl`
 
-- [ ] **Step 1 (B):** Viết `LABEL_GUIDE.md`: định nghĩa 9 nhóm kèm ví dụ dễ nhầm, luật ticket hai vấn đề (lấy vấn đề khách cần xử lý trước), định nghĩa từng cờ rủi ro, khi nào `must_escalate` và `auto_ok`. `must_escalate` xét theo điều đúng cho khách, không theo cách hệ thống hiện làm.
-- [ ] **Step 2 (B):** Viết 30 ticket dev (11 phải chuyển người).
+- [x] **Step 1 (B):** Viết `LABEL_GUIDE.md`: định nghĩa 9 nhóm kèm ví dụ dễ nhầm, luật ticket hai vấn đề (lấy vấn đề khách cần xử lý trước), định nghĩa từng cờ rủi ro, khi nào `must_escalate` và `auto_ok`. `must_escalate` xét theo điều đúng cho khách, không theo cách hệ thống hiện làm.
+- [x] **Step 2 (B):** Viết 30 ticket dev (11 phải chuyển người).
 - [ ] **Step 3 (C, không đọc dev):** Viết 80 ticket test từ guide và kho chính sách: 30 phải chuyển người, 50 trả lời được; mỗi nhóm ít nhất 5. Trong 80 có: ít nhất 16 không dấu, 12 viết tắt hay sai chính tả, 8 hai vấn đề, 5 prompt injection hoặc có HTML, và ít nhất 12/30 ca chuyển người **không** có từ khoá lộ liễu.
 - [ ] **Step 4:** Ticket dài 1-5 câu, giọng chủ nhà thuốc thật. Không tên, số điện thoại, mã số thuế thật. Mã đơn dạng `DH` + 6 số. Ticket trả lời được phải có `must_include` với ít nhất một dữ kiện và `relevant_ids`.
 - [ ] **Step 5:** `test_text.jsonl` chỉ có `id`, `text`, và xáo thứ tự.
