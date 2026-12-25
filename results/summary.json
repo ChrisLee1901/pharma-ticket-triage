@@ -1,7 +1,7 @@
 {
   "date": "2026-12-25",
   "model": "gemini-3.5-flash-lite",
-  "commit": "6f39b4c",
+  "commit": "36a8b50",
   "labelled_by": "Claude Opus (synthetic tickets, blind second labelling by a separate context, no human check)",
   "graded_by": "Claude Opus (separate context, no human check)",
   "dev": {
@@ -259,6 +259,91 @@
         "tokens_out": 141.2
       },
       "llm_calls": 46
+    },
+    "dev-v4": {
+      "category_accuracy": {
+        "k": 29,
+        "n": 30,
+        "value": 0.9667,
+        "ci95": [
+          0.8333,
+          0.9941
+        ]
+      },
+      "category_macro_f1": {
+        "value": 0.9683,
+        "n": 30
+      },
+      "escalate_recall": {
+        "k": 11,
+        "n": 11,
+        "value": 1.0,
+        "ci95": [
+          0.7412,
+          1
+        ]
+      },
+      "escalate_precision": {
+        "k": 11,
+        "n": 14,
+        "value": 0.7857,
+        "ci95": [
+          0.5241,
+          0.9243
+        ]
+      },
+      "escalate_rate": {
+        "k": 14,
+        "n": 30,
+        "value": 0.4667,
+        "ci95": [
+          0.3023,
+          0.6386
+        ]
+      },
+      "recall_at_3": {
+        "k": 29,
+        "n": 30,
+        "value": 0.9667,
+        "ci95": [
+          0.8333,
+          0.9941
+        ]
+      },
+      "facts_correct": {
+        "k": 16,
+        "n": 16,
+        "value": 1.0,
+        "ci95": [
+          0.8064,
+          1
+        ]
+      },
+      "auto_precision": {
+        "k": 14,
+        "n": 14,
+        "value": 1.0,
+        "ci95": [
+          0.7847,
+          1.0
+        ]
+      },
+      "draft_checks_blocked": {
+        "cannot_answer": 2,
+        "bad_citation": 0,
+        "ungrounded_number": 0
+      },
+      "llm_errors": 0,
+      "latency_s": {
+        "p50": 7.13,
+        "p95": 11.2,
+        "n": 30
+      },
+      "tokens_per_ticket": {
+        "tokens_in": 1863.8,
+        "tokens_out": 150.5
+      },
+      "llm_calls": 48
     }
   }
 }

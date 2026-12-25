@@ -44,10 +44,10 @@ Xong phase: chạy lại mọi test, merge vào main, cập nhật dòng Trạng
 
 ### Task 4.2: Chọn prompt trên dev
 
-- [ ] **Step 1:** Chạy ba lượt nối tiếp, mỗi lượt khoảng 4 phút: `--split dev --prompt v1 --tag dev-v1`, rồi v2, v3.
-- [ ] **Step 2:** Xem lỗi trên dev. Được sửa: luật JavaScript, câu tìm kiếm, và thêm **tối đa một** bản v4 nếu có lỗi rõ ràng và còn trên 250 lượt. Recall@3 dưới 90% thì xem `search_query` trước.
-- [ ] **Step 3:** Chọn theo luật đã chốt: recall chuyển người cao nhất → macro-F1 cao nhất → số phiên bản nhỏ hơn. Đặt `active`, ghi lý do vào `docs/decisions.md`. 30 ticket chỉ đủ để chọn, không đủ để nói bản này hơn bản kia.
-- [ ] **Step 4:** Commit và gắn tag `eval-freeze`.
+- [x] **Step 1:** Chạy ba lượt nối tiếp, mỗi lượt khoảng 4 phút: `--split dev --prompt v1 --tag dev-v1`, rồi v2, v3.
+- [x] **Step 2:** Xem lỗi trên dev. Được sửa: luật JavaScript, câu tìm kiếm, và thêm **tối đa một** bản v4 nếu có lỗi rõ ràng và còn trên 250 lượt. Recall@3 dưới 90% thì xem `search_query` trước.
+- [x] **Step 3:** Chọn theo luật đã chốt: recall chuyển người cao nhất → macro-F1 cao nhất → số phiên bản nhỏ hơn. Đặt `active`, ghi lý do vào `docs/decisions.md`. 30 ticket chỉ đủ để chọn, không đủ để nói bản này hơn bản kia.
+- [x] **Step 4:** Commit và gắn tag `eval-freeze`.
 
 ### Task 4.3: Test một lần, độ ổn định
 

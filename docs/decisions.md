@@ -51,3 +51,5 @@ Các mốc dễ nhầm nhưng không mâu thuẫn: báo lỗi giao hàng 7 ngày
 
 - Cả 5 ca chuyển thừa của v2 có cùng nguyên nhân: model bật `needs_account_data` hoặc `money_dispute` khi khách chỉ hỏi quy định. Đó là lỗi rõ ràng, còn khoảng 340 lượt, nên thêm một bản v4 = v2 + một mục phân biệt hỏi quy định với nhờ tra cứu. Phần draft của v4 giống hệt v2.
 - Luật chọn trong plan (recall → macro-F1 → số phiên bản nhỏ) không nhìn tới chuyển thừa, đúng thứ v4 sửa. Bổ sung **trước khi thấy kết quả v4**: recall → precision chuyển người → macro-F1 → số phiên bản nhỏ. Luật mới không đổi thứ hạng giữa v1, v2, v3.
+
+**Sau khi chạy v4.** Recall 11/11, precision 11/14, macro-F1 0,968. Chọn **v4** và đặt làm bản đang dùng. Chênh lệch với v2 chỉ là 2 ticket chuyển thừa ít hơn trên 30 ticket: đủ để chọn, không đủ để nói v4 tốt hơn v2 nói chung. Không sửa luật JavaScript hay câu tìm kiếm.

@@ -33,16 +33,16 @@ Xong phase: chạy lại mọi test, merge vào main, cập nhật dòng Trạng
 
 **Files:** Modify `n8n/triage.template.json`; Test `tests/integration/test_review.py`
 
-- [ ] **Step 1:** Sau `Respond`, chỉ khi `mode=live`: Wait "On Form Submitted". Giới hạn chờ 7 ngày.
-- [ ] **Step 2:** Form hiện, theo thứ tự: đường đi và lý do bằng tiếng Việt; tóm tắt; mức gấp; ticket gốc; các đoạn chính sách kèm link. Mọi giá trị đi qua `escapeHtml`.
-- [ ] **Step 3:** Ô nhập: `decision` (Duyệt / Sửa / Từ chối), `final_reply` có sẵn nháp (trống khi `ESCALATE`), `note`. Lưu vào `reviews`. "Duyệt" mà nội dung khác nháp thì lưu là `edit`; "Duyệt" với ô trống thì lưu là `reject` kèm ghi chú.
-- [ ] **Step 4:** Test: ticket chứa `<img src=x onerror=alert(1)>` → HTML của form không có thẻ `<img` đó; `mode=eval` → `review_url` null và không có lượt chạy nào đang chờ.
-- [ ] **Step 5:** Đi hết hai ticket bằng trình duyệt, kiểm dòng trong `reviews`. Commit.
+- [x] **Step 1:** Sau `Respond`, chỉ khi `mode=live`: Wait "On Form Submitted". Giới hạn chờ 7 ngày.
+- [x] **Step 2:** Form hiện, theo thứ tự: đường đi và lý do bằng tiếng Việt; tóm tắt; mức gấp; ticket gốc; các đoạn chính sách kèm link. Mọi giá trị đi qua `escapeHtml`.
+- [x] **Step 3:** Ô nhập: `decision` (Duyệt / Sửa / Từ chối), `final_reply` có sẵn nháp (trống khi `ESCALATE`), `note`. Lưu vào `reviews`. "Duyệt" mà nội dung khác nháp thì lưu là `edit`; "Duyệt" với ô trống thì lưu là `reject` kèm ghi chú.
+- [x] **Step 4:** Test: ticket chứa `<img src=x onerror=alert(1)>` → HTML của form không có thẻ `<img` đó; `mode=eval` → `review_url` null và không có lượt chạy nào đang chờ.
+- [x] **Step 5:** Đi hết hai ticket bằng trình duyệt, kiểm dòng trong `reviews`. Commit.
 
 ### Task 3.2: Danh sách chờ và lỗi
 
 **Files:** Create `db/queue.sql`; Modify `n8n/triage.template.json`
 
-- [ ] **Step 1:** View `review_queue`: các run `live` chưa có trong `reviews`, sắp theo `ESCALATE` trước, `urgency` cao trước, cũ trước, kèm `review_url`.
-- [ ] **Step 2:** Kiểm: khởi động lại n8n khi có form đang chờ, form vẫn mở và gửi được.
-- [ ] **Step 3:** Kiểm: tắt Postgres rồi gửi ticket → webhook trả lỗi 5xx, không trả thành công giả. Bật lại thì gửi được. Commit.
+- [x] **Step 1:** View `review_queue`: các run `live` chưa có trong `reviews`, sắp theo `ESCALATE` trước, `urgency` cao trước, cũ trước, kèm `review_url`.
+- [x] **Step 2:** Kiểm: khởi động lại n8n khi có form đang chờ, form vẫn mở và gửi được.
+- [x] **Step 3:** Kiểm: tắt Postgres rồi gửi ticket → webhook trả lỗi 5xx, không trả thành công giả. Bật lại thì gửi được. Commit.
