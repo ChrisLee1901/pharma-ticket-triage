@@ -36,7 +36,7 @@ Xong phase: chạy lại mọi test, merge vào main, cập nhật dòng Trạng
 
 **Interfaces:** bốn hàm đúng chữ ký trong `00-shared.md`. Test nạp file bằng `node:vm`.
 
-- [ ] **Step 1:** Test `routeTicket`:
+- [x] **Step 1:** Test `routeTicket`:
 
 | Đầu vào | Kết quả |
 |---|---|
@@ -47,7 +47,7 @@ Xong phase: chạy lại mọi test, merge vào main, cập nhật dòng Trạng
 | đoạn đứng đầu `needs_human` | `ESCALATE`, `["kb_needs_human"]` |
 | không cờ, có đoạn | `SUGGEST`, `[]` |
 
-- [ ] **Step 2:** Test `checkDraft` với đoạn `KB-01` nói "5 ngày", "30.000đ":
+- [x] **Step 2:** Test `checkDraft` với đoạn `KB-01` nói "5 ngày", "30.000đ":
 
 | Nháp | Kết quả |
 |---|---|
@@ -61,8 +61,8 @@ Xong phase: chạy lại mọi test, merge vào main, cập nhật dòng Trạng
 | đánh số "1." "2." đầu dòng, hotline `1800 2038` | không bị tính là con số cần nguồn |
 | đạt, `urgency: high` | `SUGGEST`, `autoEligible: false` |
 
-- [ ] **Step 3:** Test `parseGemini`: phản hồi đúng; HTTP 429 → `errorCode: "429"`; không có `candidates` (bị chặn) → `"empty"`; JSON cắt cụt → `"bad_json"`; giá trị ngoài danh sách → `"bad_schema"`. Test `escapeHtml("<img onerror=x>")` không còn `<`.
-- [ ] **Step 4:** `node --test n8n/tests/` đỏ → viết code → xanh. Commit.
+- [x] **Step 3:** Test `parseGemini`: phản hồi đúng; HTTP 429 → `errorCode: "429"`; không có `candidates` (bị chặn) → `"empty"`; JSON cắt cụt → `"bad_json"`; giá trị ngoài danh sách → `"bad_schema"`. Test `escapeHtml("<img onerror=x>")` không còn `<`.
+- [x] **Step 4:** `node --test n8n/tests/` đỏ → viết code → xanh. Commit.
 
 ### Task 2.2: Nạp kho và tìm kiếm
 
